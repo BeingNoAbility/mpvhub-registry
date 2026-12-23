@@ -11,11 +11,14 @@ Also:
 import argparse
 import gzip
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 import urllib.request
 
 MAX_PAGES_BLOB_BYTES = 2 * 1024 * 1024
@@ -69,10 +72,40 @@ def mirror_lightweight_artifact(art: dict, pages_blobs_dir: str) -> None:
     art["mirrorPath"] = f"blobs/{fname}"
 
 
+def scan_tarball_capabilities(regtool: str, url: str, expected_sha256: str) -> tuple[list, list, list, list]:
+    """Download, SHA-256 verify, extract, and scan a .tar.gz archive via mpvhub-regtool scan."""
+    req = urllib.request.Request(url, headers={"User-Agent": "mpvhub-registry-merger/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = resp.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != expected_sha256.lower():
+        raise RuntimeError(f"SHA-256 mismatch scanning {url}: got {got}, expected {expected_sha256}")
+    with tempfile.TemporaryDirectory(prefix="mpvhub-scan-") as td:
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if not member.isfile() or member.issym() or member.islnk():
+                    continue
+                rel = member.name.replace("\\", "/").lstrip("/")
+                if not rel or ".." in rel.split("/"):
+                    continue
+                dst = os.path.join(td, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with tf.extractfile(member) as src_fh, open(dst, "wb") as dst_fh:
+                    dst_fh.write(src_fh.read())
+        proc = subprocess.run([regtool, "scan", td], check=True, capture_output=True, text=True)
+        rep = json.loads(proc.stdout)
+    caps = sorted(set(rep.get("capabilities") or []))
+    findings = rep.get("findings") or []
+    execs = sorted({f["file"] for f in findings if f.get("rule") == "compiled-binary" and f.get("file")})
+    nlibs = sorted({f["file"] for f in findings if f.get("rule") == "native-lib" and f.get("file")})
+    return caps, findings, execs, nlibs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry-dir", default=".")
     ap.add_argument("--community-artifacts", required=True, help="JSON emitted by build-community.py")
+    ap.add_argument("--regtool", default="", help="Optional path to mpvhub-regtool for scanning fallback release assets")
     ap.add_argument("--first-party-index-gz", default="", help="Optional index.v1.json.gz from BeingNoAbility/mpvhub release")
     ap.add_argument("--first-party-release-assets", default="", help="Optional gh release view --json assets from BeingNoAbility/mpvhub")
     ap.add_argument("--first-party-sha256sums", default="", help="Optional immutable SHA256SUMS.txt from BeingNoAbility/mpvhub release")
@@ -100,7 +133,13 @@ def main():
         if str(by_id[pid]["version"]) != str(entry["version"]):
             raise SystemExit(f"ERROR: version drift for {pid}: manifest={by_id[pid]['version']} vs upstream-lock={entry['version']}")
         by_id[pid]["artifacts"] = entry["artifacts"]
-        print(f"  merged community {pid}@{entry['version']} ({len(entry['artifacts'])} artifact(s))")
+        if entry.get("capabilities"):
+            by_id[pid]["capabilities"] = entry["capabilities"]
+        if entry.get("scanFindings"):
+            by_id[pid]["scanFindings"] = entry["scanFindings"]
+        if entry.get("provenance"):
+            by_id[pid]["provenance"] = entry["provenance"]
+        print(f"  merged community {pid}@{entry['version']} ({len(entry['artifacts'])} artifact(s), capabilities={entry.get('capabilities', [])})")
 
     # 2. Inject ONLY first-party plugin artifacts from mpvhub release index (never resurrect removed community packages!)
     if args.first_party_index_gz and os.path.isfile(args.first_party_index_gz):
@@ -122,7 +161,13 @@ def main():
                 cleaned.append(ac)
             by_id[pid]["version"] = fp_pkg["version"]
             by_id[pid]["artifacts"] = cleaned
-            print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s))")
+            if fp_pkg.get("capabilities"):
+                by_id[pid]["capabilities"] = fp_pkg["capabilities"]
+            if fp_pkg.get("scanFindings"):
+                by_id[pid]["scanFindings"] = fp_pkg["scanFindings"]
+            if fp_pkg.get("provenance"):
+                by_id[pid]["provenance"] = fp_pkg["provenance"]
+            print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s), capabilities={fp_pkg.get('capabilities', [])})")
 
     # 2b. Fallback from immutable first-party Release assets + SHA256SUMS.txt for any newly added
     # first-party package whose metadata was not yet in a compatibility-mirrored index.v1.json.gz.
@@ -150,6 +195,9 @@ def main():
                 continue
             prefix = f"uvu-anime-registry-{tag}-" if pid == "uvu/uvu-anime" else f"mpvhub-{pid.split('/', 1)[1]}-registry-{tag}-"
             matched = []
+            rec_caps = set()
+            rec_findings = []
+            seen_fk = set()
             for fname, aobj in sorted(asset_by_name.items()):
                 if not (fname.startswith(prefix) and fname.endswith(".tar.gz")):
                     continue
@@ -171,12 +219,32 @@ def main():
                     "size": int(aobj.get("size", 0)),
                     "format": "tar.gz",
                 }
+                if args.regtool:
+                    caps, findings, execs, nlibs = scan_tarball_capabilities(args.regtool, aobj["url"], sha)
+                    rec_caps.update(caps)
+                    for f in findings:
+                        fk = (f.get("file", ""), f.get("line", 0), f.get("rule", ""), f.get("capability", ""))
+                        if fk not in seen_fk:
+                            seen_fk.add(fk)
+                            rec_findings.append(f)
+                    if execs:
+                        art["executables"] = execs
+                    if nlibs:
+                        art["nativeLibs"] = nlibs
                 if args.pages_blobs_dir:
                     mirror_lightweight_artifact(art, args.pages_blobs_dir)
                 matched.append(art)
             if matched:
+                if not args.regtool:
+                    raise SystemExit(
+                        f"ERROR: fallback recovery for {pid} requires --regtool to audit capabilities/executables"
+                    )
                 pkg["artifacts"] = matched
-                print(f"  recovered first-party {pid}@{pkg['version']} from immutable {tag} release assets ({len(matched)} artifact(s))")
+                if rec_caps:
+                    pkg["capabilities"] = sorted(rec_caps)
+                if rec_findings:
+                    pkg["scanFindings"] = rec_findings
+                print(f"  recovered first-party {pid}@{pkg['version']} from immutable {tag} release assets ({len(matched)} artifact(s), capabilities={sorted(rec_caps)})")
 
     # 3. Verify recipe coverage across all 6 OS/Arch targets
     if args.require_all_recipes:

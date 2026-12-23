@@ -141,6 +141,7 @@ jobs:
           python3 scripts/merge-index.py \
             --registry-dir . \
             --community-artifacts dist/community-artifacts.json \
+            --regtool /tmp/mpvhub-regtool \
             "${FP_ARGS[@]}" \
             --pages-blobs-dir dist/pages/v1/blobs \
             --serial "${SERIAL}" \

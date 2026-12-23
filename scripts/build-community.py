@@ -14,6 +14,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -107,7 +108,58 @@ def pack_dir(regtool: str, src_dir: str, out_path: str, os_tag: str, arch_tag: s
     return json.loads(proc.stdout)
 
 
-def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+def extract_provenance(spec: dict) -> dict | None:
+    """Derive CI supply-chain provenance when pinned URLs carry a 40-hex commit SHA (or explicit provenance block)."""
+    explicit = spec.get("provenance")
+    if isinstance(explicit, dict) and explicit.get("sourceRepo") and explicit.get("sourceCommit"):
+        return explicit
+    urls = []
+    for item in (spec.get("files") or []) + (spec.get("extra_files") or []):
+        if item.get("url"):
+            urls.append(item["url"])
+    for key in ("zip_url", "tar_url"):
+        if spec.get(key):
+            urls.append(spec[key])
+    for sobj in (spec.get("sources") or {}).values():
+        if isinstance(sobj, dict) and sobj.get("url"):
+            urls.append(sobj["url"])
+
+    built_by = "github-actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
+    for u in urls:
+        m = re.match(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([0-9a-f]{40})/", u)
+        if m:
+            return {
+                "sourceRepo": f"https://github.com/{m.group(1)}/{m.group(2)}",
+                "sourceCommit": m.group(3),
+                "builtBy": built_by,
+            }
+        m = re.match(r"^https://github\.com/([^/]+)/([^/]+)/archive/([0-9a-f]{40})\.(?:tar\.gz|zip)$", u)
+        if m:
+            return {
+                "sourceRepo": f"https://github.com/{m.group(1)}/{m.group(2)}",
+                "sourceCommit": m.group(3),
+                "builtBy": built_by,
+            }
+    return None
+
+
+def collect_scan_summary(metas: list) -> tuple[list, list]:
+    caps = set()
+    findings = []
+    seen = set()
+    for meta in metas:
+        rr = (meta or {}).get("riskReport") or {}
+        for c in rr.get("capabilities") or []:
+            caps.add(c)
+        for f in rr.get("findings") or []:
+            fk = (f.get("file", ""), f.get("line", 0), f.get("rule", ""), f.get("capability", ""))
+            if fk not in seen:
+                seen.add(fk)
+                findings.append(f)
+    return sorted(caps), findings
+
+
+def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     archive_name = f"{slug_safe}-{ver}-any.tar.gz"
@@ -145,10 +197,10 @@ def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, relea
         art["mirrorPath"] = f"blobs/{archive_name}"
     else:
         art.pop("mirrorPath", None)
-    return [art]
+    return [art], [meta]
 
 
-def build_zip_shaders_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+def build_zip_shaders_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     archive_name = f"{slug_safe}-{ver}-any.tar.gz"
@@ -187,10 +239,10 @@ def build_zip_shaders_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str,
         art["mirrorPath"] = f"blobs/{archive_name}"
     else:
         art.pop("mirrorPath", None)
-    return [art]
+    return [art], [meta]
 
 
-def build_zip_extract_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+def build_zip_extract_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     archive_name = f"{slug_safe}-{ver}-any.tar.gz"
@@ -233,10 +285,10 @@ def build_zip_extract_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str,
         art["mirrorPath"] = f"blobs/{archive_name}"
     else:
         art.pop("mirrorPath", None)
-    return [art]
+    return [art], [meta]
 
 
-def build_tarball_dir_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+def build_tarball_dir_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     archive_name = f"{slug_safe}-{ver}-any.tar.gz"
@@ -286,10 +338,10 @@ def build_tarball_dir_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str,
         art["mirrorPath"] = f"blobs/{archive_name}"
     else:
         art.pop("mirrorPath", None)
-    return [art]
+    return [art], [meta]
 
 
-def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, release_base: str) -> list:
+def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     srcs = spec["sources"]
@@ -299,6 +351,7 @@ def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, rele
     uosc_license = fetch_verified(srcs["license"]["url"], srcs["license"]["sha256"], cache_dir)
 
     artifacts = []
+    metas = []
     with tempfile.TemporaryDirectory(prefix="mpvhub-uosc-") as work:
         # 1. Extract pinned uosc Go source to compile native ziggy for all 6 platforms
         src_root = os.path.join(work, "src")
@@ -375,9 +428,10 @@ def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, rele
             art["size"] = meta["size"]
             art.pop("mirrorPath", None)  # Heavy native binary stays strictly on GitHub Releases
             artifacts.append(art)
+            metas.append(meta)
             print(f"  packed {pkg_id} ({goos}/{goarch}): {archive_name} ({meta['size']} bytes, execs={art.get('executables')})")
 
-    return artifacts
+    return artifacts, metas
 
 
 def main():
@@ -408,19 +462,28 @@ def main():
         kind = spec["kind"]
         print(f"Building community package {pkg_id}@{spec['version']} ({kind})...")
         if kind == "files-any":
-            arts = build_files_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+            arts, metas = build_files_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "zip-shaders-any":
-            arts = build_zip_shaders_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+            arts, metas = build_zip_shaders_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "zip-extract-any":
-            arts = build_zip_extract_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+            arts, metas = build_zip_extract_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "tarball-dir-any":
-            arts = build_tarball_dir_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+            arts, metas = build_tarball_dir_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "uosc-cross-ziggy":
-            arts = build_uosc_cross(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, release_base)
+            arts, metas = build_uosc_cross(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, release_base)
         else:
             raise SystemExit(f"ERROR: unknown upstream-lock kind {kind!r} for {pkg_id}")
-        result[pkg_id] = {"version": str(spec["version"]), "artifacts": arts}
-        print(f"  OK: {pkg_id} -> {len(arts)} artifact(s)")
+        caps, findings = collect_scan_summary(metas)
+        entry = {"version": str(spec["version"]), "artifacts": arts}
+        if caps:
+            entry["capabilities"] = caps
+        if findings:
+            entry["scanFindings"] = findings
+        prov = extract_provenance(spec)
+        if prov:
+            entry["provenance"] = prov
+        result[pkg_id] = entry
+        print(f"  OK: {pkg_id} -> {len(arts)} artifact(s), capabilities={caps}")
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:

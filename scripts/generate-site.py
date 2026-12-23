@@ -261,6 +261,16 @@ HTML_TEMPLATE = """<!doctype html>
         modalOptsToggle: 'View {n} included playback & plugin optimizations',
         modalMpvOpts: 'Managed mpv.conf options:',
         modalScriptOpts: 'Recommended plugin defaults:',
+        modalShaderPresets: 'Preset shader modes:',
+        modalCapabilities: 'Audited capabilities:',
+        modalProvenanceToggle: 'Source provenance & build traceability',
+        capNativeBinary: 'Native binary',
+        capSubprocess: 'External command',
+        capNetwork: 'Network access',
+        capFsWrite: 'File writes',
+        capDynamicCode: 'Dynamic code',
+        capNone: 'No extra OS capabilities detected',
+        safetyDisclosure: 'Security note: mpv scripts and extensions run with your OS user privileges (no OS sandbox). Capabilities shown above are machine-audited via static scanning; every package is verified with Ed25519 signatures and SHA-256 checksums.',
         catalogTitle: 'All Plugins & Filters',
         catalogShowing: '{n} item(s)',
         search: 'Search plugins, subtitles, UI, filters...',
@@ -280,8 +290,6 @@ HTML_TEMPLATE = """<!doctype html>
         modalCopyName: 'Copy Name', modalCopied: 'Copied',
         modalCliToggle: 'Terminal / CLI install command',
         copy: 'Copy', copied: 'Copied',
-        safetyHelper: 'Safety note: Includes a lightweight helper program or network feature that runs alongside mpv. Every file is verified with official digital signatures and checksums.',
-        safetyPure: 'Safety note: Pure scripts and filters only — verified with official digital signatures and checksums.',
         emptySearch: 'No matching plugins found. Try another keyword or switch category.',
       },
       'zh-CN': {
@@ -301,6 +309,16 @@ HTML_TEMPLATE = """<!doctype html>
         modalOptsToggle: '查看包含的 {n} 项画质与插件默认优化',
         modalMpvOpts: '托管 mpv.conf 参数：',
         modalScriptOpts: '套装推荐插件设置：',
+        modalShaderPresets: '包含预设着色器档位：',
+        modalCapabilities: '静态审计能力声明：',
+        modalProvenanceToggle: '源码溯源与构建信息',
+        capNativeBinary: '原生二进制',
+        capSubprocess: '调用外部命令',
+        capNetwork: '网络访问',
+        capFsWrite: '写入文件',
+        capDynamicCode: '动态代码',
+        capNone: '未检测到额外系统能力',
+        safetyDisclosure: '安全提示：mpv 脚本与扩展均以当前系统用户权限运行（无系统沙箱）。以上能力由静态扫描自动审计生成，全部包均受 Ed25519 官方数字签名与 SHA-256 完整性校验保护。',
         catalogTitle: '全部插件与滤镜',
         catalogShowing: '共 {n} 款',
         search: '搜索插件、字幕、弹幕、界面...',
@@ -320,8 +338,6 @@ HTML_TEMPLATE = """<!doctype html>
         modalCopyName: '复制名称', modalCopied: '已复制',
         modalCliToggle: '终端用户命令行安装 (CLI)',
         copy: '复制', copied: '已复制',
-        safetyHelper: '安全提示：包含随 mpv 运行的轻量助手程序或联网功能，所有文件均已通过官方数字签名与完整性校验。',
-        safetyPure: '安全提示：均为纯脚本/滤镜插件，已通过官方数字签名与完整性校验。',
         emptySearch: '没有找到匹配的插件，换个关键词或分类试试吧。',
       },
     };
@@ -447,6 +463,28 @@ HTML_TEMPLATE = """<!doctype html>
         card.append(el('div', 'small muted', modalItem.desc));
       }
 
+      const CAP_LABEL_KEYS = {
+        'native-binary': 'capNativeBinary',
+        subprocess: 'capSubprocess',
+        network: 'capNetwork',
+        'fs-write': 'capFsWrite',
+        'dynamic-code': 'capDynamicCode',
+      };
+
+      if (modalItem.kind === 'package' && (modalItem.shaderPresets || []).length > 0) {
+        const spWrap = el('div', 'stack');
+        spWrap.style.gap = '6px';
+        spWrap.append(el('span', 'small muted', t('modalShaderPresets')));
+        const pills = el('div', 'row');
+        pills.style.gap = '6px';
+        modalItem.shaderPresets.forEach((pr) => {
+          const lbl = locField(pr.label || pr.id, pr.l10n, 'label');
+          pills.append(el('span', pr.default ? 'badge accent' : 'badge', lbl));
+        });
+        spWrap.append(pills);
+        card.append(spWrap);
+      }
+
       if (modalItem.kind === 'recipe' && (modalItem.packages || []).length > 0) {
         const incWrap = el('div', 'stack');
         incWrap.style.gap = '6px';
@@ -456,7 +494,8 @@ HTML_TEMPLATE = """<!doctype html>
         modalItem.packages.forEach((pid) => {
           const pm = pkgById && pkgById[pid];
           const label = pm ? locField(pm.name, pm.l10n, 'name') : pid;
-          pills.append(el('span', 'badge', label));
+          const presetId = modalItem.recipeShaderPresets && modalItem.recipeShaderPresets[pid];
+          pills.append(el('span', 'badge', presetId ? label + ' · ' + presetId : label));
         });
         incWrap.append(pills);
         card.append(incWrap);
@@ -495,10 +534,46 @@ HTML_TEMPLATE = """<!doctype html>
         }
       }
 
-      if (modalItem.hasHelperRisk) {
-        card.append(el('div', 'info-box', t('safetyHelper')));
+      const caps = modalItem.capabilities || [];
+      const capWrap = el('div', 'stack');
+      capWrap.style.gap = '6px';
+      capWrap.append(el('span', 'small muted', t('modalCapabilities')));
+      const capRow = el('div', 'row');
+      capRow.style.gap = '6px';
+      if (caps.length > 0) {
+        caps.forEach((c) => {
+          const key = CAP_LABEL_KEYS[c];
+          capRow.append(el('span', 'badge warn', key ? t(key) : c));
+        });
       } else {
-        card.append(el('div', 'ok-box', t('safetyPure')));
+        capRow.append(el('span', 'badge ok', t('capNone')));
+      }
+      capWrap.append(capRow);
+      card.append(capWrap);
+
+      card.append(el('div', caps.length > 0 ? 'info-box' : 'ok-box', t('safetyDisclosure')));
+
+      if (modalItem.provenance && modalItem.provenance.sourceRepo) {
+        const provDet = el('details');
+        provDet.append(el('summary', '', t('modalProvenanceToggle')));
+        const provRow = el('div', 'row small');
+        provRow.style.marginTop = '8px';
+        provRow.style.gap = '8px';
+        if (/^https:\\/\\//i.test(modalItem.provenance.sourceRepo)) {
+          const a = el('a', '', modalItem.provenance.sourceRepo.replace(/^https:\\/\\//i, ''));
+          a.href = modalItem.provenance.sourceRepo;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          provRow.append(a);
+        }
+        if (modalItem.provenance.sourceCommit) {
+          provRow.append(el('span', 'badge', modalItem.provenance.sourceCommit.slice(0, 10)));
+        }
+        if (modalItem.provenance.builtBy) {
+          provRow.append(el('span', 'badge', modalItem.provenance.builtBy));
+        }
+        provDet.append(provRow);
+        card.append(provDet);
       }
 
       const stepBox = el('div', 'card inset stack');
@@ -610,11 +685,12 @@ HTML_TEMPLATE = """<!doctype html>
         const rName = locField(r.name, r.l10n, 'name');
         const rDesc = locField(r.description, r.l10n, 'description');
         const rPkgs = r.packages || [];
-        let packHelperRisk = false;
+        const packCapSet = new Set();
         rPkgs.forEach((pid) => {
           const pm = pkgById[pid];
-          if (pm && (pm.riskBadges || []).some((b) => b !== 'pure-script')) packHelperRisk = true;
+          if (pm) (pm.capabilities || []).forEach((c) => packCapSet.add(c));
         });
+        const packCaps = [...packCapSet].sort();
 
         const head = el('div', 'recipe-mini-head');
         head.append(
@@ -642,10 +718,11 @@ HTML_TEMPLATE = """<!doctype html>
             title: rName,
             desc: rDesc,
             packages: rPkgs,
+            recipeShaderPresets: r.shaderPresets || {},
             mpvOpts: mergedMpvOpts,
             scriptOpts,
             cli: 'mpvhub install --recipe=' + r.id,
-            hasHelperRisk: packHelperRisk,
+            capabilities: packCaps,
           };
           renderModal(pkgById, true);
         };
@@ -681,8 +758,8 @@ HTML_TEMPLATE = """<!doctype html>
           const cA = CAT_ORDER[a.category] ?? 5;
           const cB = CAT_ORDER[b.category] ?? 5;
           if (cA !== cB) return cA - cB;
-          const oscA = (a.provides || []).includes('slot:osc') ? 0 : (a.namespace === 'mpvhub' ? 1 : 2);
-          const oscB = (b.provides || []).includes('slot:osc') ? 0 : (b.namespace === 'mpvhub' ? 1 : 2);
+          const oscA = (a.provides || []).includes('slot:osc') ? 0 : ((a.id || '').startsWith('mpvhub/') ? 1 : 2);
+          const oscB = (b.provides || []).includes('slot:osc') ? 0 : ((b.id || '').startsWith('mpvhub/') ? 1 : 2);
           if (oscA !== oscB) return oscA - oscB;
           return a.id.localeCompare(b.id);
         });
@@ -698,7 +775,7 @@ HTML_TEMPLATE = """<!doctype html>
           const hasArt = (p.artifacts || []).length > 0;
           const pName = locField(p.name, p.l10n, 'name');
           const pSum = locField(p.summary, p.l10n, 'summary');
-          const hasHelperRisk = (p.riskBadges || []).some((b) => b !== 'pure-script');
+          const pCaps = p.capabilities || [];
 
           const card = el('article', 'card interactive stack');
           card.style.justifyContent = 'space-between';
@@ -745,7 +822,9 @@ HTML_TEMPLATE = """<!doctype html>
                 title: pName,
                 desc: pSum,
                 cli: 'mpvhub install ' + p.id,
-                hasHelperRisk,
+                capabilities: pCaps,
+                shaderPresets: p.shaderPresets || [],
+                provenance: p.provenance || null,
               };
               renderModal(pkgById, true);
             };

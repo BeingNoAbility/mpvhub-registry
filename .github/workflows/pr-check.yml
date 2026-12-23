@@ -66,6 +66,9 @@ jobs:
               if "zip_sha256" in spec:
                   assert spec["zip_url"].startswith("https://")
                   assert re_sha.match(spec["zip_sha256"])
+              if "tar_sha256" in spec:
+                  assert spec["tar_url"].startswith("https://")
+                  assert re_sha.match(spec["tar_sha256"])
               for sname, sobj in (spec.get("sources") or {}).items():
                   assert sobj["url"].startswith("https://")
                   assert re_sha.match(sobj["sha256"]), f"Invalid source sha256 in {pid}.{sname}"

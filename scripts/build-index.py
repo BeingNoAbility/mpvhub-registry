@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Compile sharded registry YAML manifests & recipes into canonical RegistryIndex JSON
-and validate against the frozen v1 JSON Schemas."""
+"""
+Thin YAML -> canonical RegistryIndex JSON + JSON Schema validator.
+All deterministic .tar.gz packing, static Lua risk scanning, and Ed25519 signing
+live strictly inside the zero-dep Go binary `cmd/mpvhub-regtool` (single source of truth).
+"""
 import argparse
 import glob
 import json
@@ -16,10 +19,10 @@ except ImportError:
 
 def main():
     p = argparse.ArgumentParser(description="Compile sharded registry YAML manifests into raw index JSON")
-    p.add_argument("--registry-dir", default=".", help="Root registry directory")
-    p.add_argument("--out", required=True, help="Output canonical raw JSON path")
+    p.add_argument("--registry-dir", default="registry", help="Root registry directory")
+    p.add_argument("--out", required=True, help="Output canonical raw JSON path for mpvhub-regtool build-index")
     p.add_argument("--validate-schema", action="store_true", help="Validate manifests & recipes against JSON Schemas")
-    p.add_argument("--draft", action="store_true", help="Allow empty artifacts: [] during pre-release authoring")
+    p.add_argument("--draft", action="store_true", help="Allow empty artifacts: [] during pre-release catalog authoring")
     args = p.parse_args()
 
     pkg_validator = None
@@ -63,6 +66,36 @@ def main():
             if dep not in seen_pkg_ids:
                 raise ValueError(f"{path}: recipe references unknown package {dep!r}")
         recipes.append(obj)
+
+    # Cross-package default inputBindings conflict gate:
+    # 1) All first-party `mpvhub/*` packages must never collide with each other.
+    # 2) Every package inside the same Starter Recipe must never collide with each other.
+    def norm_key(k: str) -> str:
+        parts = [seg.strip().lower() for seg in k.split("+") if seg.strip()]
+        if len(parts) <= 1:
+            return k.strip().lower()
+        return "+".join(sorted(parts[:-1]) + [parts[-1]])
+
+    pkg_by_id = {pkg["id"]: pkg for pkg in packages}
+    fp_keys = {}
+    for pkg in packages:
+        if pkg.get("namespace") != "mpvhub":
+            continue
+        for b in pkg.get("inputBindings", []) or []:
+            nk = norm_key(b["key"])
+            if nk in fp_keys and fp_keys[nk] != pkg["id"]:
+                raise ValueError(f"Default inputBindings key conflict between first-party packages: {b['key']!r} used by {fp_keys[nk]} and {pkg['id']}")
+            fp_keys[nk] = pkg["id"]
+
+    for rec in recipes:
+        rec_keys = {}
+        for dep in rec.get("packages", []):
+            pkg = pkg_by_id.get(dep) or {}
+            for b in pkg.get("inputBindings", []) or []:
+                nk = norm_key(b["key"])
+                if nk in rec_keys and rec_keys[nk] != dep:
+                    raise ValueError(f"Recipe {rec['id']!r} key conflict: {b['key']!r} used by {rec_keys[nk]} and {dep}")
+                rec_keys[nk] = dep
 
     out_obj = {
         "formatVersion": 1,

@@ -190,6 +190,105 @@ def build_zip_shaders_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str,
     return [art]
 
 
+def build_zip_extract_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+    slug_safe = pkg_id.replace("/", "-")
+    ver = spec["version"]
+    archive_name = f"{slug_safe}-{ver}-any.tar.gz"
+    out_path = os.path.join(release_dir, archive_name)
+
+    zip_bytes = fetch_verified(spec["zip_url"], spec["zip_sha256"], cache_dir)
+    wanted = {m["member"]: safe_relpath(m["dest"]) for m in spec["extract"]}
+    found = set()
+    with tempfile.TemporaryDirectory(prefix="mpvhub-zipex-") as stage:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                if info.filename in wanted:
+                    dest = wanted[info.filename]
+                    target = os.path.join(stage, dest)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    with open(target, "wb") as fh:
+                        fh.write(zf.read(info))
+                    found.add(info.filename)
+        missing = sorted(set(wanted.keys()) - found)
+        if missing:
+            raise RuntimeError(f"{pkg_id}: missing expected zip member(s): {missing}")
+        for item in spec.get("extra_files", []):
+            dest = safe_relpath(item["dest"])
+            raw = fetch_verified(item["url"], item["sha256"], cache_dir)
+            target = os.path.join(stage, dest)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as fh:
+                fh.write(raw)
+        meta = pack_dir(regtool, stage, out_path, "any", "any")
+
+    art = dict(meta["artifact"])
+    art["url"] = f"{release_base}/{archive_name}"
+    art["sha256"] = meta["sha256"]
+    art["size"] = meta["size"]
+    if meta["size"] <= MAX_PAGES_BLOB_BYTES and not art.get("executables") and not art.get("nativeLibs"):
+        os.makedirs(pages_dir, exist_ok=True)
+        shutil.copy2(out_path, os.path.join(pages_dir, archive_name))
+        art["mirrorPath"] = f"blobs/{archive_name}"
+    else:
+        art.pop("mirrorPath", None)
+    return [art]
+
+
+def build_tarball_dir_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+    slug_safe = pkg_id.replace("/", "-")
+    ver = spec["version"]
+    archive_name = f"{slug_safe}-{ver}-any.tar.gz"
+    out_path = os.path.join(release_dir, archive_name)
+    dest_dir = safe_relpath(spec["dest_dir"])
+    include_files = set(spec.get("include_files", []))
+    include_prefixes = tuple(spec.get("include_prefixes", []))
+    map_files = {k: safe_relpath(v) for k, v in (spec.get("map_files") or {}).items()}
+
+    tar_bytes = fetch_verified(spec["tar_url"], spec["tar_sha256"], cache_dir)
+    with tempfile.TemporaryDirectory(prefix="mpvhub-tar-") as stage:
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if not member.isfile() or member.issym() or member.islnk():
+                    continue
+                parts = safe_relpath(member.name).split("/", 1)
+                if len(parts) < 2:
+                    continue
+                inner = parts[1]
+                target_rel = None
+                if inner in map_files:
+                    target_rel = map_files[inner]
+                elif inner in include_files or (include_prefixes and inner.startswith(include_prefixes)):
+                    target_rel = f"{dest_dir}/{inner}"
+                if not target_rel:
+                    continue
+                target = os.path.join(stage, target_rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with tf.extractfile(member) as src_fh, open(target, "wb") as dst_fh:
+                    shutil.copyfileobj(src_fh, dst_fh)
+        for item in spec.get("extra_files", []):
+            dest = safe_relpath(item["dest"])
+            raw = fetch_verified(item["url"], item["sha256"], cache_dir)
+            target = os.path.join(stage, dest)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as fh:
+                fh.write(raw)
+        meta = pack_dir(regtool, stage, out_path, "any", "any")
+
+    art = dict(meta["artifact"])
+    art["url"] = f"{release_base}/{archive_name}"
+    art["sha256"] = meta["sha256"]
+    art["size"] = meta["size"]
+    if meta["size"] <= MAX_PAGES_BLOB_BYTES and not art.get("executables") and not art.get("nativeLibs"):
+        os.makedirs(pages_dir, exist_ok=True)
+        shutil.copy2(out_path, os.path.join(pages_dir, archive_name))
+        art["mirrorPath"] = f"blobs/{archive_name}"
+    else:
+        art.pop("mirrorPath", None)
+    return [art]
+
+
 def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, release_base: str) -> list:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
@@ -312,6 +411,10 @@ def main():
             arts = build_files_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "zip-shaders-any":
             arts = build_zip_shaders_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+        elif kind == "zip-extract-any":
+            arts = build_zip_extract_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+        elif kind == "tarball-dir-any":
+            arts = build_tarball_dir_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
         elif kind == "uosc-cross-ziggy":
             arts = build_uosc_cross(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, release_base)
         else:

@@ -78,6 +78,8 @@ HTML_TEMPLATE = """<!doctype html>
     .ribbon.mood-cinema { background: linear-gradient(90deg, #d98e32, #e5b85c); }
     .ribbon.mood-laptop { background: linear-gradient(90deg, #329b72, #6bc2a0); }
     .ribbon.mood-minimal { background: linear-gradient(90deg, #5288c4, #87b4e0); }
+    .ribbon.mood-language { background: linear-gradient(90deg, #4b9c8e, #78c4b8); }
+    .ribbon.mood-bedtime { background: linear-gradient(90deg, #6e63b8, #b088d4); }
     .ribbon.mood-essentials { background: linear-gradient(90deg, #d96b43, #f0a46f); }
     .cat-dot { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .cat-dot.ui { background: rgba(217,107,67,0.14); color: var(--accent-soft); }
@@ -317,6 +319,8 @@ HTML_TEMPLATE = """<!doctype html>
       if (id.includes('cinema') || id.includes('hdr')) return 'mood-cinema';
       if (id.includes('laptop') || id.includes('eco')) return 'mood-laptop';
       if (id.includes('minimal') || id.includes('modern')) return 'mood-minimal';
+      if (id.includes('language')) return 'mood-language';
+      if (id.includes('bedtime') || id.includes('cozy')) return 'mood-bedtime';
       return 'mood-essentials';
     }
 
@@ -498,6 +502,7 @@ HTML_TEMPLATE = """<!doctype html>
       const catRow = document.getElementById('catRow');
       catRow.replaceChildren();
       ['all', 'ui', 'extension', 'script', 'shader', 'font'].forEach((c) => {
+        if (c !== 'all' && !packages.some((p) => p.category === c)) return;
         const b = el('button', activeCat === c ? 'primary pill' : 'ghost pill', t(c));
         b.type = 'button';
         b.onclick = () => { activeCat = c; render(); };

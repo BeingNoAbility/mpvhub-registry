@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Merge sharded YAML manifests, built community package artifacts, and first-party
+plugin artifacts (from BeingNoAbility/mpvhub release index) into a canonical raw-index.json
+ready for `mpvhub-regtool build-index`.
+
+Also:
+- Copies lightweight (<= 2 MiB) pure Lua/GLSL first-party `any/any` archives into `--pages-blobs-dir`
+  after verifying their exact SHA-256 so China/global users get fast jsDelivr + Pages delivery.
+- Enforces that EVERY starter recipe is 100% installable across ALL 6 target OS/Arch combinations.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
+MAX_PAGES_BLOB_BYTES = 2 * 1024 * 1024
+REQUIRED_TARGETS = [
+    ("linux", "amd64"),
+    ("linux", "arm64"),
+    ("darwin", "amd64"),
+    ("darwin", "arm64"),
+    ("windows", "amd64"),
+    ("windows", "arm64"),
+]
+
+
+def artifact_matches(art: dict, goos: str, goarch: str) -> bool:
+    ao = art.get("os", "any")
+    aa = art.get("arch", "any")
+    return (ao == "any" or ao == goos) and (aa == "any" or aa == goarch) and bool(art.get("url")) and bool(art.get("sha256"))
+
+
+def mirror_lightweight_artifact(art: dict, pages_blobs_dir: str) -> None:
+    if (
+        art.get("os") != "any"
+        or art.get("arch") != "any"
+        or art.get("executables")
+        or art.get("nativeLibs")
+        or int(art.get("size", 0)) > MAX_PAGES_BLOB_BYTES
+    ):
+        art.pop("mirrorPath", None)
+        return
+
+    url = art["url"]
+    expected = art["sha256"].lower()
+    fname = os.path.basename(url.split("?", 1)[0])
+    os.makedirs(pages_blobs_dir, exist_ok=True)
+    dst = os.path.join(pages_blobs_dir, fname)
+
+    if os.path.isfile(dst):
+        data = open(dst, "rb").read()
+        if hashlib.sha256(data).hexdigest() == expected:
+            art["mirrorPath"] = f"blobs/{fname}"
+            return
+
+    req = urllib.request.Request(url, headers={"User-Agent": "mpvhub-registry-merger/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = resp.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != expected:
+        raise RuntimeError(f"SHA-256 mismatch mirroring {url}: got {got}, expected {expected}")
+    with open(dst, "wb") as fh:
+        fh.write(data)
+    art["mirrorPath"] = f"blobs/{fname}"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--registry-dir", default=".")
+    ap.add_argument("--community-artifacts", required=True, help="JSON emitted by build-community.py")
+    ap.add_argument("--first-party-index-gz", default="", help="Optional index.v1.json.gz from BeingNoAbility/mpvhub release")
+    ap.add_argument("--pages-blobs-dir", default="", help="If set, mirrors lightweight <=2 MiB first-party any/any archives here")
+    ap.add_argument("--serial", type=int, default=1)
+    ap.add_argument("--require-all-recipes", action="store_true", help="Fail if any recipe lacks artifacts on any of the 6 OS/Arch targets")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+
+    build_script = os.path.join(args.registry_dir, "scripts", "build-index.py")
+    subprocess.run(
+        [sys.executable, build_script, "--registry-dir", args.registry_dir, "--validate-schema", "--draft", "--out", args.out],
+        check=True,
+    )
+    idx = json.load(open(args.out, encoding="utf-8"))
+    idx["serial"] = args.serial
+    by_id = {p["id"]: p for p in idx["packages"]}
+
+    # 1. Inject verified community artifacts
+    comm = json.load(open(args.community_artifacts, encoding="utf-8"))
+    for pid, entry in sorted(comm.items()):
+        if pid not in by_id:
+            raise SystemExit(f"ERROR: community artifact {pid} has no manifest in packages/")
+        if str(by_id[pid]["version"]) != str(entry["version"]):
+            raise SystemExit(f"ERROR: version drift for {pid}: manifest={by_id[pid]['version']} vs upstream-lock={entry['version']}")
+        by_id[pid]["artifacts"] = entry["artifacts"]
+        print(f"  merged community {pid}@{entry['version']} ({len(entry['artifacts'])} artifact(s))")
+
+    # 2. Inject ONLY first-party plugin artifacts from mpvhub release index (never resurrect removed community packages!)
+    if args.first_party_index_gz and os.path.isfile(args.first_party_index_gz):
+        fp_idx = json.loads(gzip.decompress(open(args.first_party_index_gz, "rb").read()).decode("utf-8"))
+        for fp_pkg in fp_idx.get("packages", []):
+            pid = fp_pkg.get("id", "")
+            arts = fp_pkg.get("artifacts") or []
+            if not (pid.startswith("mpvhub/") or pid == "uvu/uvu-anime"):
+                continue
+            if not arts or pid not in by_id or pid in comm:
+                continue
+            cleaned = []
+            for a in arts:
+                ac = dict(a)
+                if args.pages_blobs_dir:
+                    mirror_lightweight_artifact(ac, args.pages_blobs_dir)
+                else:
+                    ac.pop("mirrorPath", None)
+                cleaned.append(ac)
+            by_id[pid]["version"] = fp_pkg["version"]
+            by_id[pid]["artifacts"] = cleaned
+            print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s))")
+
+    # 3. Verify recipe coverage across all 6 OS/Arch targets
+    if args.require_all_recipes:
+        missing = []
+        for rec in idx.get("recipes", []):
+            for pid in rec.get("packages", []):
+                pkg = by_id.get(pid)
+                arts = (pkg or {}).get("artifacts") or []
+                for goos, goarch in REQUIRED_TARGETS:
+                    if not any(artifact_matches(a, goos, goarch) for a in arts):
+                        missing.append(f"recipe={rec['id']} pkg={pid} target={goos}/{goarch}")
+        if missing:
+            raise SystemExit("ERROR: incomplete recipe artifact coverage:\n  " + "\n  ".join(missing[:20]))
+        print(f"OK: verified all {len(idx.get('recipes', []))} recipes are 100% installable across all 6 OS/Arch targets!")
+
+    installable_cnt = sum(1 for p in idx["packages"] if p.get("artifacts"))
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(idx, fh, ensure_ascii=False, indent=2)
+    print(f"OK: wrote merged raw index ({installable_cnt}/{len(idx['packages'])} installable packages) -> {args.out}")
+
+
+if __name__ == "__main__":
+    main()

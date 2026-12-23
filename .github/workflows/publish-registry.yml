@@ -1,0 +1,187 @@
+name: Build, Sign & Publish Official Registry
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [first-party-release]
+  schedule:
+    # Monthly anti-freeze re-sign (index TTL is 90 days)
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      mpvhub_ref:
+        description: "Git ref of BeingNoAbility/mpvhub used to compile mpvhub-regtool"
+        required: false
+        default: "main"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build Community Packages, Sign Index & Deploy Pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mpvhub-registry
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+
+      - name: Install Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-yaml python3-jsonschema
+
+      - name: Build mpvhub-regtool from BeingNoAbility/mpvhub
+        env:
+          MPVHUB_REF: ${{ github.event.inputs.mpvhub_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/mpvhub-src
+          git clone --depth 1 --branch "${MPVHUB_REF}" https://github.com/BeingNoAbility/mpvhub.git /tmp/mpvhub-src
+          (cd /tmp/mpvhub-src && CGO_ENABLED=0 go build -o /tmp/mpvhub-regtool ./cmd/mpvhub-regtool)
+
+      - name: Build & SHA-256 verify all pinned community packages (incl. 6-platform uosc ziggy)
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist/release-blobs dist/pages/v1/blobs
+          python3 scripts/build-community.py \
+            --lock upstream-lock.yaml \
+            --regtool /tmp/mpvhub-regtool \
+            --release-blobs-dir dist/release-blobs \
+            --pages-blobs-dir dist/pages/v1/blobs \
+            --release-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/registry-blobs-v1" \
+            --out dist/community-artifacts.json
+
+      - name: Fetch latest first-party plugin index from BeingNoAbility/mpvhub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/first-party
+          if TAG="$(gh release view --repo BeingNoAbility/mpvhub --json tagName -q .tagName 2>/dev/null)" && [[ -n "$TAG" ]]; then
+            echo "Found latest mpvhub release: ${TAG}"
+            gh release download "$TAG" --repo BeingNoAbility/mpvhub -p "index.v1.json.gz" -p "index.v1.sig.json" -D dist/first-party
+            echo "MPVHUB_LATEST_TAG=${TAG}" >> "$GITHUB_ENV"
+          else
+            echo "WARN: No published BeingNoAbility/mpvhub release found yet"
+          fi
+
+      - name: Merge index, compute monotonic serial, sign (90d TTL) & generate static catalog site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OFFICIAL_KEY_ID: ${{ vars.MPVHUB_REGISTRY_KEY_ID }}
+          OFFICIAL_PUBKEY_HEX: ${{ vars.MPVHUB_REGISTRY_PUBKEY_HEX }}
+          OFFICIAL_PRIVKEY_HEX: ${{ secrets.MPVHUB_REGISTRY_PRIVKEY }}
+          OFFICIAL_INDEX_SERIAL: ${{ vars.MPVHUB_REGISTRY_SERIAL }}
+        run: |
+          set -euo pipefail
+          KEY_ID="$(printf '%s' "${OFFICIAL_KEY_ID:-}" | tr -d '[:space:]')"
+          PUB_HEX="$(printf '%s' "${OFFICIAL_PUBKEY_HEX:-}" | tr -d '[:space:]')"
+          PRIV_HEX="$(printf '%s' "${OFFICIAL_PRIVKEY_HEX:-}" | tr -d '[:space:]')"
+          if [[ -z "$KEY_ID" || -z "$PUB_HEX" || -z "$PRIV_HEX" ]]; then
+            echo "ERROR: Missing MPVHUB_REGISTRY_KEY_ID, MPVHUB_REGISTRY_PUBKEY_HEX, or secret MPVHUB_REGISTRY_PRIVKEY." >&2
+            exit 1
+          fi
+
+          SERIAL="$(printf '%s' "${OFFICIAL_INDEX_SERIAL:-1}" | tr -d '[:space:]')"
+          if [[ -z "$SERIAL" ]]; then
+            SERIAL="1"
+          fi
+          MAX_SEEN=0
+
+          # 1) Check previous serial from existing gh-pages
+          if CUR_SIG="$(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/v1/index.v1.sig.json" 2>/dev/null || true)" && [[ -n "$CUR_SIG" ]]; then
+            S="$(python3 -c 'import json,sys; print(int(json.loads(sys.argv[1]).get("serial", 0)))' "$CUR_SIG" 2>/dev/null || echo 0)"
+            if (( S > MAX_SEEN )); then
+              MAX_SEEN="$S"
+            fi
+          fi
+          # 2) Check previous serial from registry-blobs-v1 release
+          if gh release download registry-blobs-v1 -p "index.v1.sig.json" -D /tmp/prev-reg-sig 2>/dev/null; then
+            S="$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("serial", 0)))' /tmp/prev-reg-sig/index.v1.sig.json 2>/dev/null || echo 0)"
+            if (( S > MAX_SEEN )); then
+              MAX_SEEN="$S"
+            fi
+            rm -rf /tmp/prev-reg-sig
+          fi
+          # 3) Check previous serial from BeingNoAbility/mpvhub latest release so legacy v1.0.0 clients never see rollback
+          if [[ -f dist/first-party/index.v1.sig.json ]]; then
+            S="$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("serial", 0)))' dist/first-party/index.v1.sig.json 2>/dev/null || echo 0)"
+            if (( S > MAX_SEEN )); then
+              MAX_SEEN="$S"
+            fi
+          fi
+          if (( MAX_SEEN >= SERIAL )); then
+            SERIAL=$(( MAX_SEEN + 1 ))
+          fi
+          echo "Publishing official registry index with monotonic serial=${SERIAL}"
+
+          FP_ARG=""
+          if [[ -f dist/first-party/index.v1.json.gz ]]; then
+            FP_ARG="--first-party-index-gz dist/first-party/index.v1.json.gz"
+          fi
+          python3 scripts/merge-index.py \
+            --registry-dir . \
+            --community-artifacts dist/community-artifacts.json \
+            ${FP_ARG} \
+            --pages-blobs-dir dist/pages/v1/blobs \
+            --serial "${SERIAL}" \
+            --require-all-recipes \
+            --out dist/raw-index.json
+
+          /tmp/mpvhub-regtool build-index \
+            --input dist/raw-index.json \
+            --out-dir dist/pages/v1 \
+            --serial "${SERIAL}" \
+            --ttl-days 90 \
+            --key "${KEY_ID}:${PRIV_HEX}"
+
+          echo "{\"keyId\":\"${KEY_ID}\",\"publicKeyHex\":\"${PUB_HEX}\"}" > dist/official.pub.json
+          /tmp/mpvhub-regtool verify --dir dist/pages/v1 --min-serial "${SERIAL}" --pubkey dist/official.pub.json
+
+          cp dist/pages/v1/index.v1.json.gz dist/pages/v1/index.v1.sig.json dist/release-blobs/
+          (cd dist/release-blobs && sha256sum * > SHA256SUMS.txt)
+
+          python3 scripts/generate-site.py \
+            --index-gz dist/pages/v1/index.v1.json.gz \
+            --sig-json dist/pages/v1/index.v1.sig.json \
+            --out-dir dist/pages
+
+      - name: Publish rolling release-blobs-v1 on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: registry-blobs-v1
+          name: Official Registry Blobs (v1)
+          body: "Automated SHA-256-verified community package archives & Ed25519-signed registry index."
+          files: dist/release-blobs/*
+
+      - name: Deploy lightweight index, pure script/shader blobs & public catalog to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/pages
+          publish_branch: gh-pages
+          force_orphan: true
+
+      - name: Optional compatibility mirror to BeingNoAbility/mpvhub latest release (for legacy v1.0.0 clients)
+        if: ${{ env.MPVHUB_LATEST_TAG != '' && secrets.MPVHUB_RELEASE_SYNC_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.MPVHUB_RELEASE_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "${MPVHUB_LATEST_TAG}" \
+            dist/pages/v1/index.v1.json.gz \
+            dist/pages/v1/index.v1.sig.json \
+            --repo BeingNoAbility/mpvhub --clobber
+          echo "OK: mirrored signed index to BeingNoAbility/mpvhub@${MPVHUB_LATEST_TAG}"

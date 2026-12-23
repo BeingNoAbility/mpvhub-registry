@@ -1,0 +1,89 @@
+name: Registry PR & Schema Validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Manifests, Recipes, Upstream Locks & Purity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout registry
+        uses: actions/checkout@v4
+
+      - name: Install Python validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-yaml python3-jsonschema
+
+      - name: Verify zero compiled binaries tracked in Git
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          tracked = [p for p in subprocess.check_output(["git", "ls-files", "-z"], text=False).split(b"\x00") if p]
+          bad = []
+          for raw in tracked:
+              path = raw.decode("utf-8", "surrogateescape")
+              if not os.path.isfile(path):
+                  continue
+              with open(path, "rb") as f:
+                  head = f.read(4)
+              if head.startswith(b"\x7fELF") or head.startswith(b"MZ") or head in (
+                  b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe"
+              ):
+                  bad.append(path)
+          assert not bad, f"Compiled binaries must NOT be tracked in Git: {bad}"
+          print(f"OK: {len(tracked)} tracked files verified binary-free")
+          PY
+
+      - name: Validate all packages/* and recipes/* against JSON Schemas
+        run: |
+          TMP_OUT="$(mktemp /tmp/mpvhub-reg-pr-XXXXXX.json)"
+          trap 'rm -f "$TMP_OUT"' EXIT
+          python3 scripts/build-index.py --registry-dir . --validate-schema --draft --out "$TMP_OUT"
+
+      - name: Validate upstream-lock.yaml alignment & SHA-256 format
+        run: |
+          python3 - <<'PY'
+          import os, re, yaml
+          re_sha = re.compile(r"^[0-9a-f]{64}$")
+          lock = yaml.safe_load(open("upstream-lock.yaml", encoding="utf-8"))
+          assert lock.get("schemaVersion") == 1
+          pkgs = lock.get("packages") or {}
+          assert len(pkgs) >= 8, "Expected at least 8 locked core community packages"
+          for pid, spec in pkgs.items():
+              ns, slug = pid.split("/", 1)
+              mpath = os.path.join("packages", ns, slug, "manifest.yaml")
+              assert os.path.isfile(mpath), f"Locked package {pid} missing manifest {mpath}"
+              man = yaml.safe_load(open(mpath, encoding="utf-8"))
+              assert str(man["version"]) == str(spec["version"]), f"{pid} version mismatch: manifest={man['version']} lock={spec['version']}"
+              for item in spec.get("files", []) + spec.get("extra_files", []):
+                  assert item["url"].startswith("https://")
+                  assert re_sha.match(item["sha256"]), f"Invalid sha256 in {pid}: {item}"
+              if "zip_sha256" in spec:
+                  assert spec["zip_url"].startswith("https://")
+                  assert re_sha.match(spec["zip_sha256"])
+              for sname, sobj in (spec.get("sources") or {}).items():
+                  assert sobj["url"].startswith("https://")
+                  assert re_sha.match(sobj["sha256"]), f"Invalid source sha256 in {pid}.{sname}"
+          print(f"OK: verified {len(pkgs)} locked community packages align with manifests")
+          PY
+
+      - name: Check schema parity with canonical BeingNoAbility/mpvhub
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          for name in ("mpv-pkg.schema.json", "recipe.schema.json"):
+              local = json.load(open(f"schema/{name}", encoding="utf-8"))
+              url = f"https://raw.githubusercontent.com/BeingNoAbility/mpvhub/main/registry/schema/{name}"
+              try:
+                  remote = json.loads(urllib.request.urlopen(url, timeout=15).read().decode("utf-8"))
+              except Exception as exc:
+                  print(f"WARN: could not fetch canonical {name}: {exc}")
+                  continue
+              assert local == remote, f"schema/{name} drifted from canonical BeingNoAbility/mpvhub!"
+              print(f"OK: schema/{name} matches canonical BeingNoAbility/mpvhub")
+          PY

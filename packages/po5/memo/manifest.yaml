@@ -1,0 +1,18 @@
+schemaVersion: 1
+id: po5/memo
+namespace: po5
+slug: memo
+name: memo
+summary: Recent files menu for mpv
+l10n:
+  zh-CN:
+    name: 最近播放历史记录
+    summary: 可视化最近观看历史与一键续播菜单
+category: script
+version: 1.4.0
+homepage: https://github.com/po5/memo
+license: MIT
+scriptOptsName: memo
+artifacts: []
+riskBadges:
+- pure-script

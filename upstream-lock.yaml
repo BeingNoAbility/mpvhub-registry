@@ -1,0 +1,116 @@
+schemaVersion: 1
+# Pinned upstream sources for community open-source packages repacked deterministically by CI.
+# Every single download is SHA-256 verified BEFORE extraction, compilation, or repacking.
+packages:
+  tomasklaen/uosc:
+    version: "5.13.0"
+    kind: uosc-cross-ziggy
+    sources:
+      uosc_zip:
+        url: "https://github.com/tomasklaen/uosc/releases/download/5.13.0/uosc.zip"
+        sha256: "4be9da3289285300fa374496c3f1bfd7bb20ac08e890d25bd5a06b28eebe4882"
+      uosc_conf:
+        url: "https://github.com/tomasklaen/uosc/releases/download/5.13.0/uosc.conf"
+        sha256: "d956aea5d2e90f7690ede41c6a23f855d045f3aa9b05932df27d8045fa3b3396"
+      uosc_src_tar:
+        url: "https://github.com/tomasklaen/uosc/archive/refs/tags/5.13.0.tar.gz"
+        sha256: "18fb38bd7d3ff3ca03f394b4d57daaa5a3f68051dcc31fdbfff3fbc874468913"
+      license:
+        url: "https://raw.githubusercontent.com/tomasklaen/uosc/5.13.0/LICENSE.LGPL"
+        sha256: "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+
+  samillion/modernz:
+    version: "0.3.3"
+    kind: files-any
+    files:
+      - url: "https://github.com/Samillion/ModernZ/releases/download/v0.3.3/modernz.lua"
+        sha256: "c36aef0152d3fdb0c769cefe7074648b457ed50ea4ddcc402b778bec23ca32c8"
+        dest: "scripts/modernz.lua"
+      - url: "https://github.com/Samillion/ModernZ/releases/download/v0.3.3/modernz.conf"
+        sha256: "e730a176703eee29404b2d16dfab58bbaef368b04c1b2a37aafc2b40983388bd"
+        dest: "script-opts/modernz.conf"
+      - url: "https://github.com/Samillion/ModernZ/releases/download/v0.3.3/modernz-icons.ttf"
+        sha256: "5033b84d569502538968c6f23b0859bda790eed85c10e419b0759537ec60a016"
+        dest: "fonts/modernz-icons.ttf"
+      - url: "https://raw.githubusercontent.com/Samillion/ModernZ/v0.3.3/LICENSE"
+        sha256: "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331"
+        dest: "LICENSE"
+
+  po5/thumbfast:
+    version: "1.0.0"
+    kind: files-any
+    files:
+      - url: "https://raw.githubusercontent.com/po5/thumbfast/330d25ff55c749046051370a2afe5cd045e8f9fe/thumbfast.lua"
+        sha256: "ff7ce48f324044af84d3e351bdba3b26507260d0057368e532175db142b99d99"
+        dest: "scripts/thumbfast.lua"
+      - url: "https://raw.githubusercontent.com/po5/thumbfast/330d25ff55c749046051370a2afe5cd045e8f9fe/thumbfast.conf"
+        sha256: "b4cfc2d8711e36067b0692e9215d5188e2f0f33717d5daca1bdd0f2d55360dd2"
+        dest: "script-opts/thumbfast.conf"
+      - url: "https://raw.githubusercontent.com/po5/thumbfast/330d25ff55c749046051370a2afe5cd045e8f9fe/LICENSE"
+        sha256: "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+        dest: "LICENSE"
+
+  po5/memo:
+    version: "1.4.0"
+    kind: files-any
+    files:
+      - url: "https://raw.githubusercontent.com/po5/memo/e0624611438b2e19ef4b7e24f53461c9d0304b07/memo.lua"
+        sha256: "8670f52375a8d6602d46716734e65f0189048f99d40854f95bd043be9386309e"
+        dest: "scripts/memo.lua"
+      - url: "https://raw.githubusercontent.com/po5/memo/e0624611438b2e19ef4b7e24f53461c9d0304b07/memo.conf"
+        sha256: "03bacc9d711c26a43e5094e24f66f928992970d542d728372dfca3e5abd0856e"
+        dest: "script-opts/memo.conf"
+      - url: "https://raw.githubusercontent.com/po5/memo/e0624611438b2e19ef4b7e24f53461c9d0304b07/LICENSE"
+        sha256: "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        dest: "LICENSE"
+
+  mpv-org/autoload:
+    version: "1.0.0"
+    kind: files-any
+    files:
+      - url: "https://raw.githubusercontent.com/mpv-player/mpv/af4a2cd74959d5f734f3d772dae7362c661cf740/TOOLS/lua/autoload.lua"
+        sha256: "5d2f5491edf1c9857932a4fd816413651d110345e7e57b5ad915f74fb4d516ca"
+        dest: "scripts/autoload.lua"
+
+  bloc97/anime4k:
+    version: "4.0.1"
+    kind: zip-shaders-any
+    zip_url: "https://github.com/bloc97/Anime4K/releases/download/v4.0.1/Anime4K_v4.0.zip"
+    zip_sha256: "139cd282086457c5adc79caf7b75b8b825091d71c9b54958c18745fea62d7ed7"
+    dest_dir: "shaders/anime4k"
+    extra_files:
+      - url: "https://raw.githubusercontent.com/bloc97/Anime4K/v4.0.1/LICENSE"
+        sha256: "5bad448b737378e3d0c977ad0d0521fa37ad279a7e76ea9a31d9257eeb6953f5"
+        dest: "LICENSE"
+
+  igv/ssimsuperres:
+    version: "1.0.0"
+    kind: files-any
+    files:
+      - url: "https://gist.githubusercontent.com/igv/2364ffa6e81540f29cb7ab4c9bc05b6b/raw/a8feaac97835c211fa3ebcabf90db149a254187b/SSimSuperRes.glsl"
+        sha256: "a8b27115840c60045250411b375e0188000217258ad776eeb51724c97815460f"
+        dest: "shaders/SSimSuperRes.glsl"
+
+  igv/krigbilateral:
+    version: "1.0.0"
+    kind: files-any
+    files:
+      - url: "https://gist.githubusercontent.com/igv/a015fc885d5c22e6891820ad89555637/raw/d7f39734d6aff4c0989f32a4530b1b010e64bda3/KrigBilateral.glsl"
+        sha256: "8a4798abb77b83646fce0d71985ddfd14c9806e3be486e8fc7f5a5a8bd940cb0"
+        dest: "shaders/KrigBilateral.glsl"
+
+  igv/fsrcnnx:
+    version: "1.1.0"
+    kind: files-any
+    files:
+      - url: "https://github.com/igv/FSRCNN-TensorFlow/releases/download/1.1/FSRCNNX_x2_8-0-4-1.glsl"
+        sha256: "e800dbc5c1c95185cc82216c597724533ff5f2880179f256eef600f03e8dc2ae"
+        dest: "shaders/FSRCNNX_x2_8-0-4-1.glsl"
+
+  igv/adaptive-sharpen:
+    version: "1.0.0"
+    kind: files-any
+    files:
+      - url: "https://gist.githubusercontent.com/igv/8a77e4eb8276753b54bb94c1c50c317e/raw/f496fcc10f7e9602ff9fd12f6ab4930ffb3ac470/adaptive-sharpen.glsl"
+        sha256: "827fb3d662ac9a91b4075e9117fe6e1dbc1c06d85959ba719cdb954dfb7fb8e4"
+        dest: "shaders/adaptive-sharpen.glsl"

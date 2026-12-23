@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Deterministically fetch, SHA-256 verify, cross-compile (uosc ziggy), and repack
+all pinned community packages declared in upstream-lock.yaml using mpvhub-regtool.
+
+Two-tier output policy:
+- Lightweight pure Lua/GLSL `any/any` archives (<= 2 MiB, zero native executables/libs)
+  are copied to BOTH `--release-blobs-dir` AND `--pages-blobs-dir` (with `mirrorPath: blobs/<file>`),
+  giving global / China users fast zero-proxy jsDelivr + GitHub Pages delivery.
+- Cross-platform native binary packages (e.g. `tomasklaen/uosc`) are emitted ONLY into
+  `--release-blobs-dir` (never committed to `gh-pages` git history) with `mirrorPath` omitted.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+import zipfile
+
+try:
+    import yaml
+except ImportError:
+    print("ERROR: PyYAML is required (install python3-yaml)", file=sys.stderr)
+    sys.exit(2)
+
+MAX_PAGES_BLOB_BYTES = 2 * 1024 * 1024
+TARGETS = [
+    ("linux", "amd64"),
+    ("linux", "arm64"),
+    ("darwin", "amd64"),
+    ("darwin", "arm64"),
+    ("windows", "amd64"),
+    ("windows", "arm64"),
+]
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def fetch_verified(url: str, expected_sha256: str, cache_dir: str) -> bytes:
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, expected_sha256)
+    if os.path.isfile(cache_path):
+        raw = open(cache_path, "rb").read()
+        if sha256_bytes(raw) == expected_sha256.lower():
+            return raw
+        os.remove(cache_path)
+
+    req = urllib.request.Request(url, headers={"User-Agent": "mpvhub-registry-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        raw = resp.read()
+    got = sha256_bytes(raw)
+    if got != expected_sha256.lower():
+        raise RuntimeError(f"SHA-256 mismatch for {url}: got {got}, expected {expected_sha256}")
+    with open(cache_path, "wb") as fh:
+        fh.write(raw)
+    return raw
+
+
+def safe_relpath(rel: str) -> str:
+    norm = rel.replace("\\", "/").lstrip("/")
+    if not norm or ".." in norm.split("/"):
+        raise ValueError(f"Unsafe relative path: {rel!r}")
+    return norm
+
+
+def verify_macho_arm64_codesig(bin_path: str) -> None:
+    """Verify a darwin/arm64 Mach-O binary carries LC_CODE_SIGNATURE (0x1d) so macOS Apple Silicon accepts it."""
+    raw = open(bin_path, "rb").read()
+    if len(raw) < 32:
+        raise RuntimeError(f"{bin_path}: truncated Mach-O binary")
+    magic, cputype, _sub, _ft, ncmds, _sizeofcmds, _flags, _res = struct.unpack("<IIIIIIII", raw[:32])
+    if magic != 0xFEEDFACF:
+        raise RuntimeError(f"{bin_path}: expected 64-bit Mach-O magic 0xfeedfacf, got {hex(magic)}")
+    if cputype != 0x0100000C:
+        raise RuntimeError(f"{bin_path}: expected arm64 cputype 0x0100000c, got {hex(cputype)}")
+    off = 32
+    found_sig = False
+    for _ in range(ncmds):
+        if off + 8 > len(raw):
+            break
+        cmd, cmdsize = struct.unpack("<II", raw[off : off + 8])
+        if cmdsize < 8:
+            break
+        if cmd == 0x1D:  # LC_CODE_SIGNATURE
+            found_sig = True
+            break
+        off += cmdsize
+    if not found_sig:
+        raise RuntimeError(f"{bin_path}: darwin/arm64 Mach-O binary is missing LC_CODE_SIGNATURE ad-hoc signature!")
+
+
+def pack_dir(regtool: str, src_dir: str, out_path: str, os_tag: str, arch_tag: str) -> dict:
+    proc = subprocess.run(
+        [regtool, "pack", "--src", src_dir, "--os", os_tag, "--arch", arch_tag, "--out", out_path],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(proc.stdout)
+
+
+def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+    slug_safe = pkg_id.replace("/", "-")
+    ver = spec["version"]
+    archive_name = f"{slug_safe}-{ver}-any.tar.gz"
+    out_path = os.path.join(release_dir, archive_name)
+
+    with tempfile.TemporaryDirectory(prefix="mpvhub-pkg-") as stage:
+        has_doc = False
+        provenance_lines = [f"# {pkg_id} v{ver}", "", "Pinned upstream sources verified by mpvhub-registry:", ""]
+        for item in spec["files"]:
+            dest = safe_relpath(item["dest"])
+            raw = fetch_verified(item["url"], item["sha256"], cache_dir)
+            full = os.path.join(stage, dest)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "wb") as fh:
+                fh.write(raw)
+            if dest.upper().startswith(("LICENSE", "README")):
+                has_doc = True
+            provenance_lines.append(f"- `{dest}` <- {item['url']} (sha256: `{item['sha256']}`)")
+        if not has_doc:
+            with open(os.path.join(stage, "README.md"), "w", encoding="utf-8") as fh:
+                fh.write("\n".join(provenance_lines) + "\n")
+        meta = pack_dir(regtool, stage, out_path, "any", "any")
+
+    art = dict(meta["artifact"])
+    art["url"] = f"{release_base}/{archive_name}"
+    art["sha256"] = meta["sha256"]
+    art["size"] = meta["size"]
+    if (
+        meta["size"] <= MAX_PAGES_BLOB_BYTES
+        and not art.get("executables")
+        and not art.get("nativeLibs")
+    ):
+        os.makedirs(pages_dir, exist_ok=True)
+        shutil.copy2(out_path, os.path.join(pages_dir, archive_name))
+        art["mirrorPath"] = f"blobs/{archive_name}"
+    else:
+        art.pop("mirrorPath", None)
+    return [art]
+
+
+def build_zip_shaders_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> list:
+    slug_safe = pkg_id.replace("/", "-")
+    ver = spec["version"]
+    archive_name = f"{slug_safe}-{ver}-any.tar.gz"
+    out_path = os.path.join(release_dir, archive_name)
+    dest_dir = safe_relpath(spec["dest_dir"])
+
+    zip_bytes = fetch_verified(spec["zip_url"], spec["zip_sha256"], cache_dir)
+    with tempfile.TemporaryDirectory(prefix="mpvhub-zip-") as stage:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                base = os.path.basename(info.filename)
+                if not base.lower().endswith(".glsl") or base.startswith("."):
+                    continue
+                target = os.path.join(stage, dest_dir, base)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "wb") as fh:
+                    fh.write(zf.read(info))
+        for item in spec.get("extra_files", []):
+            dest = safe_relpath(item["dest"])
+            raw = fetch_verified(item["url"], item["sha256"], cache_dir)
+            target = os.path.join(stage, dest)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as fh:
+                fh.write(raw)
+        meta = pack_dir(regtool, stage, out_path, "any", "any")
+
+    art = dict(meta["artifact"])
+    art["url"] = f"{release_base}/{archive_name}"
+    art["sha256"] = meta["sha256"]
+    art["size"] = meta["size"]
+    if meta["size"] <= MAX_PAGES_BLOB_BYTES and not art.get("executables") and not art.get("nativeLibs"):
+        os.makedirs(pages_dir, exist_ok=True)
+        shutil.copy2(out_path, os.path.join(pages_dir, archive_name))
+        art["mirrorPath"] = f"blobs/{archive_name}"
+    else:
+        art.pop("mirrorPath", None)
+    return [art]
+
+
+def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, release_base: str) -> list:
+    slug_safe = pkg_id.replace("/", "-")
+    ver = spec["version"]
+    srcs = spec["sources"]
+    uosc_zip = fetch_verified(srcs["uosc_zip"]["url"], srcs["uosc_zip"]["sha256"], cache_dir)
+    uosc_conf = fetch_verified(srcs["uosc_conf"]["url"], srcs["uosc_conf"]["sha256"], cache_dir)
+    uosc_src_tar = fetch_verified(srcs["uosc_src_tar"]["url"], srcs["uosc_src_tar"]["sha256"], cache_dir)
+    uosc_license = fetch_verified(srcs["license"]["url"], srcs["license"]["sha256"], cache_dir)
+
+    artifacts = []
+    with tempfile.TemporaryDirectory(prefix="mpvhub-uosc-") as work:
+        # 1. Extract pinned uosc Go source to compile native ziggy for all 6 platforms
+        src_root = os.path.join(work, "src")
+        os.makedirs(src_root, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(uosc_src_tar), mode="r:gz") as tf:
+            for member in tf.getmembers():
+                if member.issym() or member.islnk():
+                    continue
+                rel = safe_relpath(member.name)
+                if member.isdir():
+                    os.makedirs(os.path.join(src_root, rel), exist_ok=True)
+                elif member.isfile():
+                    target = os.path.join(src_root, rel)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    with tf.extractfile(member) as src_fh, open(target, "wb") as dst_fh:
+                        shutil.copyfileobj(src_fh, dst_fh)
+        entries = os.listdir(src_root)
+        if len(entries) != 1:
+            raise RuntimeError(f"Unexpected uosc source tarball root entries: {entries}")
+        go_mod_dir = os.path.join(src_root, entries[0])
+
+        # 2. Extract shared Lua scripts & fonts from uosc.zip (stripping all bundled foreign ziggy-* binaries)
+        base_stage = os.path.join(work, "base")
+        os.makedirs(base_stage, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(uosc_zip)) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                rel = safe_relpath(info.filename)
+                if rel.startswith("scripts/uosc/bin/ziggy"):
+                    continue
+                if not (rel.startswith("scripts/") or rel.startswith("fonts/")):
+                    continue
+                target = os.path.join(base_stage, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "wb") as fh:
+                    fh.write(zf.read(info))
+        os.makedirs(os.path.join(base_stage, "script-opts"), exist_ok=True)
+        with open(os.path.join(base_stage, "script-opts", "uosc.conf"), "wb") as fh:
+            fh.write(uosc_conf)
+        with open(os.path.join(base_stage, "LICENSE"), "wb") as fh:
+            fh.write(uosc_license)
+
+        # 3. Cross-compile ziggy natively for every (os, arch) and pack deterministically
+        for goos, goarch in TARGETS:
+            bin_name = "ziggy-windows.exe" if goos == "windows" else f"ziggy-{goos}"
+            stage = os.path.join(work, f"stage-{goos}-{goarch}")
+            shutil.copytree(base_stage, stage)
+            bin_dst = os.path.join(stage, "scripts", "uosc", "bin", bin_name)
+            os.makedirs(os.path.dirname(bin_dst), exist_ok=True)
+
+            env = os.environ.copy()
+            env["CGO_ENABLED"] = "0"
+            env["GOOS"] = goos
+            env["GOARCH"] = goarch
+            subprocess.run(
+                ["go", "build", "-trimpath", "-ldflags", "-s -w", "-o", bin_dst, "./src/ziggy/ziggy.go"],
+                cwd=go_mod_dir,
+                env=env,
+                check=True,
+            )
+            if goos != "windows":
+                os.chmod(bin_dst, 0o755)
+            if goos == "darwin" and goarch == "arm64":
+                verify_macho_arm64_codesig(bin_dst)
+
+            archive_name = f"{slug_safe}-{ver}-{goos}-{goarch}.tar.gz"
+            out_path = os.path.join(release_dir, archive_name)
+            meta = pack_dir(regtool, stage, out_path, goos, goarch)
+
+            art = dict(meta["artifact"])
+            art["url"] = f"{release_base}/{archive_name}"
+            art["sha256"] = meta["sha256"]
+            art["size"] = meta["size"]
+            art.pop("mirrorPath", None)  # Heavy native binary stays strictly on GitHub Releases
+            artifacts.append(art)
+            print(f"  packed {pkg_id} ({goos}/{goarch}): {archive_name} ({meta['size']} bytes, execs={art.get('executables')})")
+
+    return artifacts
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Build & verify pinned community packages for mpvhub-registry")
+    ap.add_argument("--lock", default="upstream-lock.yaml", help="Path to upstream-lock.yaml")
+    ap.add_argument("--regtool", required=True, help="Path to compiled mpvhub-regtool binary")
+    ap.add_argument("--release-blobs-dir", required=True, help="Output directory for GitHub Release blobs")
+    ap.add_argument("--pages-blobs-dir", required=True, help="Output directory for lightweight gh-pages blobs (<=2 MiB)")
+    ap.add_argument("--release-base", required=True, help="HTTPS base URL for GitHub Release downloads")
+    ap.add_argument("--cache-dir", default=".cache/upstream", help="Local download cache (re-verified via SHA-256)")
+    ap.add_argument("--out", required=True, help="Output JSON map of packageId -> artifacts[]")
+    ap.add_argument("--only", action="append", default=[], help="Optional packageId filter (repeatable)")
+    args = ap.parse_args()
+
+    lock = yaml.safe_load(open(args.lock, encoding="utf-8"))
+    if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), dict):
+        raise SystemExit("ERROR: invalid upstream-lock.yaml")
+
+    os.makedirs(args.release_blobs_dir, exist_ok=True)
+    os.makedirs(args.pages_blobs_dir, exist_ok=True)
+    release_base = args.release_base.rstrip("/")
+    only_set = set(args.only)
+
+    result = {}
+    for pkg_id, spec in sorted(lock["packages"].items()):
+        if only_set and pkg_id not in only_set:
+            continue
+        kind = spec["kind"]
+        print(f"Building community package {pkg_id}@{spec['version']} ({kind})...")
+        if kind == "files-any":
+            arts = build_files_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+        elif kind == "zip-shaders-any":
+            arts = build_zip_shaders_any(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, args.pages_blobs_dir, release_base)
+        elif kind == "uosc-cross-ziggy":
+            arts = build_uosc_cross(pkg_id, spec, args.regtool, args.cache_dir, args.release_blobs_dir, release_base)
+        else:
+            raise SystemExit(f"ERROR: unknown upstream-lock kind {kind!r} for {pkg_id}")
+        result[pkg_id] = {"version": str(spec["version"]), "artifacts": arts}
+        print(f"  OK: {pkg_id} -> {len(arts)} artifact(s)")
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
+    print(f"OK: built {len(result)} community package(s) -> {args.out}")
+
+
+if __name__ == "__main__":
+    main()

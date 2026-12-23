@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: igv/fsrcnnx
+namespace: igv
+slug: fsrcnnx
+name: FSRCNNX
+summary: Neural network luma upscaler shader
+l10n:
+  zh-CN:
+    name: FSRCNNX 神经网络升频
+    summary: 高还原度轻量级 CNN 亮度升频着色器
+category: shader
+version: 1.1.0
+homepage: https://github.com/igv/FSRCNN-TensorFlow
+license: MIT
+shaders:
+- path: ~~/shaders/FSRCNNX_x2_8-0-4-1.glsl
+  stage: luma-upscale
+  order: 10
+artifacts: []
+riskBadges:
+- pure-script

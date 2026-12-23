@@ -71,7 +71,8 @@ jobs:
           mkdir -p dist/first-party
           if TAG="$(gh release view --repo BeingNoAbility/mpvhub --json tagName -q .tagName 2>/dev/null)" && [[ -n "$TAG" ]]; then
             echo "Found latest mpvhub release: ${TAG}"
-            gh release download "$TAG" --repo BeingNoAbility/mpvhub -p "index.v1.json.gz" -p "index.v1.sig.json" -D dist/first-party
+            gh release download "$TAG" --repo BeingNoAbility/mpvhub -p "index.v1.json.gz" -p "index.v1.sig.json" -p "SHA256SUMS.txt" -D dist/first-party
+            gh release view "$TAG" --repo BeingNoAbility/mpvhub --json assets > dist/first-party/release-assets.json
             echo "MPVHUB_LATEST_TAG=${TAG}" >> "$GITHUB_ENV"
           else
             echo "WARN: No published BeingNoAbility/mpvhub release found yet"
@@ -127,14 +128,17 @@ jobs:
           fi
           echo "Publishing official registry index with monotonic serial=${SERIAL}"
 
-          FP_ARG=""
+          FP_ARGS=()
           if [[ -f dist/first-party/index.v1.json.gz ]]; then
-            FP_ARG="--first-party-index-gz dist/first-party/index.v1.json.gz"
+            FP_ARGS+=(--first-party-index-gz dist/first-party/index.v1.json.gz)
+          fi
+          if [[ -f dist/first-party/release-assets.json && -f dist/first-party/SHA256SUMS.txt && -n "${MPVHUB_LATEST_TAG:-}" ]]; then
+            FP_ARGS+=(--first-party-release-assets dist/first-party/release-assets.json --first-party-sha256sums dist/first-party/SHA256SUMS.txt --first-party-tag "${MPVHUB_LATEST_TAG}")
           fi
           python3 scripts/merge-index.py \
             --registry-dir . \
             --community-artifacts dist/community-artifacts.json \
-            ${FP_ARG} \
+            "${FP_ARGS[@]}" \
             --pages-blobs-dir dist/pages/v1/blobs \
             --serial "${SERIAL}" \
             --require-all-recipes \

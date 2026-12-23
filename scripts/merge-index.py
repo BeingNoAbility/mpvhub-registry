@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -73,6 +74,9 @@ def main():
     ap.add_argument("--registry-dir", default=".")
     ap.add_argument("--community-artifacts", required=True, help="JSON emitted by build-community.py")
     ap.add_argument("--first-party-index-gz", default="", help="Optional index.v1.json.gz from BeingNoAbility/mpvhub release")
+    ap.add_argument("--first-party-release-assets", default="", help="Optional gh release view --json assets from BeingNoAbility/mpvhub")
+    ap.add_argument("--first-party-sha256sums", default="", help="Optional immutable SHA256SUMS.txt from BeingNoAbility/mpvhub release")
+    ap.add_argument("--first-party-tag", default="", help="Optional BeingNoAbility/mpvhub release tag (e.g. v1.0.2)")
     ap.add_argument("--pages-blobs-dir", default="", help="If set, mirrors lightweight <=2 MiB first-party any/any archives here")
     ap.add_argument("--serial", type=int, default=1)
     ap.add_argument("--require-all-recipes", action="store_true", help="Fail if any recipe lacks artifacts on any of the 6 OS/Arch targets")
@@ -119,6 +123,60 @@ def main():
             by_id[pid]["version"] = fp_pkg["version"]
             by_id[pid]["artifacts"] = cleaned
             print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s))")
+
+    # 2b. Fallback from immutable first-party Release assets + SHA256SUMS.txt for any newly added
+    # first-party package whose metadata was not yet in a compatibility-mirrored index.v1.json.gz.
+    if (
+        args.first_party_release_assets
+        and os.path.isfile(args.first_party_release_assets)
+        and args.first_party_sha256sums
+        and os.path.isfile(args.first_party_sha256sums)
+        and args.first_party_tag
+    ):
+        sha_by_name = {}
+        with open(args.first_party_sha256sums, encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.strip().split()
+                if len(parts) >= 2 and re.match(r"^[0-9a-fA-F]{64}$", parts[0]):
+                    sha_by_name[parts[-1].lstrip("*")] = parts[0].lower()
+        rel_assets = json.load(open(args.first_party_release_assets, encoding="utf-8")).get("assets", [])
+        asset_by_name = {a["name"]: a for a in rel_assets if a.get("name") and a.get("url")}
+        tag = args.first_party_tag.strip()
+
+        for pid, pkg in sorted(by_id.items()):
+            if not (pid.startswith("mpvhub/") or pid == "uvu/uvu-anime"):
+                continue
+            if pkg.get("artifacts") or pid in comm:
+                continue
+            prefix = f"uvu-anime-registry-{tag}-" if pid == "uvu/uvu-anime" else f"mpvhub-{pid.split('/', 1)[1]}-registry-{tag}-"
+            matched = []
+            for fname, aobj in sorted(asset_by_name.items()):
+                if not (fname.startswith(prefix) and fname.endswith(".tar.gz")):
+                    continue
+                sha = sha_by_name.get(fname)
+                if not sha:
+                    continue
+                suffix = fname[len(prefix):-len(".tar.gz")]
+                if suffix == "any":
+                    goos, goarch = "any", "any"
+                elif "-" in suffix:
+                    goos, goarch = suffix.split("-", 1)
+                else:
+                    continue
+                art = {
+                    "os": goos,
+                    "arch": goarch,
+                    "url": aobj["url"],
+                    "sha256": sha,
+                    "size": int(aobj.get("size", 0)),
+                    "format": "tar.gz",
+                }
+                if args.pages_blobs_dir:
+                    mirror_lightweight_artifact(art, args.pages_blobs_dir)
+                matched.append(art)
+            if matched:
+                pkg["artifacts"] = matched
+                print(f"  recovered first-party {pid}@{pkg['version']} from immutable {tag} release assets ({len(matched)} artifact(s))")
 
     # 3. Verify recipe coverage across all 6 OS/Arch targets
     if args.require_all_recipes:

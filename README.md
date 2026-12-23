@@ -1,39 +1,60 @@
-# mpvhub Official Registry
+# mpvhub Official Plugin Registry
 
-Declarative package manifests, curated starter recipes, SHA-256-locked upstream community packaging pipelines, and Ed25519-signed index publishing for **[mpvhub](https://github.com/BeingNoAbility/mpvhub)**.
+English | [简体中文](./README.zh-CN.md)
+
+**The official plugin, shader, subtitle font, and starter pack catalog for [mpvhub](https://github.com/BeingNoAbility/mpvhub).**
+
+Browse all **32 ready-to-install packages** and **7 one-click Starter Packs** online at **[beingnoability.github.io/mpvhub-registry](https://beingnoability.github.io/mpvhub-registry/)** — or install them directly inside the `mpvhub` app with zero manual file copying.
 
 ---
 
-## Architecture (Homebrew-Style Separation)
+## What's Inside
 
-- **Metadata & Recipes (`packages/`, `recipes/`)**: Pure YAML manifests validated against the frozen v1 JSON Schemas (`schema/mpv-pkg.schema.json`, `schema/recipe.schema.json`, canonical source of truth in `BeingNoAbility/mpvhub`).
-- **Supply-Chain Locking (`upstream-lock.yaml`)**: Every community open-source script, shader, and binary (`uosc`, `ModernZ`, `thumbfast`, `memo`, `autoload`, `Anime4K`, `SSimSuperRes`, `KrigBilateral`, `FSRCNNX`, `Adaptive Sharpen`) is fetched from pinned upstream tags/commits and verified against exact SHA-256 digests before deterministic repacking via `mpvhub-regtool pack`.
-- **Two-Tier Distribution & Zero-Trust Verification**:
-  - **`gh-pages` branch**: Hosts ONLY `v1/index.v1.json.gz`, `v1/index.v1.sig.json`, the static catalog explorer site, and lightweight `< 2 MiB` pure Lua/GLSL `any/any` archives (`v1/blobs/*`). Accessible via GitHub Pages (`https://beingnoability.github.io/mpvhub-registry/v1`) and mirrored globally via jsDelivr (`https://cdn.jsdelivr.net/gh/BeingNoAbility/mpvhub-registry@gh-pages/v1`).
-  - **GitHub Releases (`registry-blobs-v1`)**: Hosts cross-platform native binary packages (e.g. `tomasklaen/uosc` with native `ziggy` compiled for all 6 `linux`/`darwin`/`windows` × `amd64`/`arm64` targets). Heavy native binaries NEVER enter `gh-pages` git history.
-  - **End-to-End Trust**: `mpvhub` verifies Ed25519 signatures, monotonic `serial` anti-rollback, 90-day anti-freeze TTL, per-archive SHA-256, and static native-binary allowlists locally on every fetch and install — mirrors and CDNs are completely untrusted transports.
-- **First-Party Plugins**: First-party plugin source code lives in `BeingNoAbility/mpvhub/plugins/` (or standalone plugin repositories) and syncs verified release artifacts into this registry via `repository_dispatch` (`first-party-release`).
+- **32 verified, ready-to-install packages** across all 5 categories (no broken or placeholder cards):
+  - **12 Official First-Party Plugins** (`uvu-anime`, `hold-speed`, `smart-pause`, `stream-reload`, `auto-crop`, `night-audio`, `sleep-timer`, `sub-pause`, `chapter-skip`, `sharpen-lite`, `file-remote`, `bookmarks`).
+  - **18 Curated Community Scripts & Shaders** (`uosc`, `ModernZ`, `thumbfast`, `memo`, `autoload`, `playlistmanager`, `file-browser`, `crop`, `seek-to`, `clipshot`, `smart-copy-paste`, `quality-menu`, `Anime4K`, `RAVU`, `FSRCNNX`, `SSimSuperRes`, `KrigBilateral`, `Adaptive Sharpen`).
+  - **2 Free Open-Source Subtitle Font Packs** (SIL OFL-1.1): **LXGW WenKai Lite** & **Inter**.
+- **7 Cross-Platform Starter Packs** verified across Linux, macOS, and Windows (`amd64` & `arm64`): Essentials, Anime & Danmaku, Home Cinema HDR, Language Learning, Bedtime Cozy, Laptop Battery Saver, and Minimal Modern.
 
-## Public Endpoints
+---
 
-- **Browse Web Catalog**: `https://beingnoability.github.io/mpvhub-registry/`
-- **Primary Signed Index Base**: `https://beingnoability.github.io/mpvhub-registry/v1`
+## Technical Details
+
+<details>
+<summary><strong>Architecture, Supply-Chain Verification & Endpoints</strong></summary>
+
+### Homebrew-Style Separation & Zero-Trust Delivery
+- **Declarative Metadata & Recipes (`packages/`, `recipes/`)**: Sharded YAML manifests validated against the frozen v1 JSON Schemas (`schema/mpv-pkg.schema.json`, `schema/recipe.schema.json`, canonical source in `BeingNoAbility/mpvhub`) plus cross-package & intra-recipe default hotkey zero-conflict checks (`scripts/build-index.py`).
+- **SHA-256 Upstream Locking (`upstream-lock.yaml`)**: Every community script, shader, font pack, and cross-platform binary is fetched from pinned immutable upstream releases/commits and verified against exact SHA-256 digests before deterministic repacking via `mpvhub-regtool pack`.
+- **Two-Tier Distribution**:
+  - **`gh-pages` branch**: Hosts `v1/index.v1.json.gz`, `v1/index.v1.sig.json`, the static catalog site, and lightweight `<= 2 MiB` pure Lua/GLSL/font `any/any` archives (`v1/blobs/*`) served via GitHub Pages & jsDelivr.
+  - **GitHub Releases (`registry-blobs-v1`)**: Hosts larger packages (e.g. `lxgw/wenkai-lite` 7.9 MiB) and 6-platform native binary archives (e.g. `tomasklaen/uosc` with native `ziggy`). Heavy blobs never enter `gh-pages` git history.
+  - **End-to-End Trust**: `mpvhub` verifies detached Ed25519 signatures, monotonic `serial` anti-rollback, 90-day anti-freeze TTL, per-archive SHA-256, and static native-binary allowlists locally on every fetch and install — mirrors and CDNs are untrusted transports.
+- **First-Party Sync**: First-party plugin artifacts from `BeingNoAbility/mpvhub` releases sync automatically via `repository_dispatch` (`first-party-release`) with immutable `SHA256SUMS.txt` fallback recovery.
+
+### Public Endpoints
+- **Web Catalog**: `https://beingnoability.github.io/mpvhub-registry/`
+- **Primary Signed Index**: `https://beingnoability.github.io/mpvhub-registry/v1`
 - **Global CDN Mirror**: `https://cdn.jsdelivr.net/gh/BeingNoAbility/mpvhub-registry@gh-pages/v1`
 - **GitHub Releases Fallback**: `https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1`
 
-## Required Repository Secrets & Variables (Maintainers)
+</details>
 
+<details>
+<summary><strong>Contributing a Package & Maintainer Setup</strong></summary>
+
+### Contributing a Package or Starter Pack
+1. Add or update `packages/<namespace>/<slug>/manifest.yaml` (see the [mpvhub Plugin Authoring Guide](https://github.com/BeingNoAbility/mpvhub/blob/main/docs/plugin-dev-guide.md)).
+2. For community repacks, pin the immutable upstream URL and exact SHA-256 hash in `upstream-lock.yaml`.
+3. Open a Pull Request — `pr-check.yml` automatically validates JSON Schemas, default hotkey conflicts, slot rules, upstream lock SHA-256 alignment, schema parity with `BeingNoAbility/mpvhub`, and zero committed binaries.
+
+### Required Repository Secrets & Variables (Maintainers)
 Configure the same official Ed25519 signing keypair used by `BeingNoAbility/mpvhub`:
-
 - Repository Variable `MPVHUB_REGISTRY_KEY_ID` (e.g. `official-2026`)
 - Repository Variable `MPVHUB_REGISTRY_PUBKEY_HEX` (64-char hex Ed25519 public key)
 - Repository Secret `MPVHUB_REGISTRY_PRIVKEY` (128-char hex Ed25519 private key)
-- Optional Secret `MPVHUB_RELEASE_SYNC_TOKEN` (fine-grained PAT with `contents:write` on `BeingNoAbility/mpvhub` to mirror `index.v1.*` to the latest `mpvhub` release for legacy `v1.0.0` clients during transition)
+- Optional Secret `MPVHUB_RELEASE_SYNC_TOKEN` (fine-grained PAT with `contents:write` on `BeingNoAbility/mpvhub` to mirror `index.v1.*` for legacy `v1.0.0` clients)
 
 Enable GitHub Pages in **Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`**.
 
-## Contributing a Package or Recipe
-
-1. Add or update `packages/<namespace>/<slug>/manifest.yaml` (following [mpvhub Plugin Authoring Guide](https://github.com/BeingNoAbility/mpvhub/blob/main/docs/plugin-dev-guide.md)).
-2. If submitting a community repacked package, pin its upstream URL + exact SHA-256 in `upstream-lock.yaml`.
-3. Open a Pull Request — `pr-check.yml` validates JSON Schema compliance, slot rules, upstream lock integrity, and zero committed binaries automatically.
+</details>

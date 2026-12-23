@@ -3,6 +3,9 @@ name: Build, Sign & Publish Official Registry
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "README.*.md"
   repository_dispatch:
     types: [first-party-release]
   schedule:
@@ -167,7 +170,13 @@ jobs:
         with:
           tag_name: registry-blobs-v1
           name: Official Registry Blobs (v1)
-          body: "Automated SHA-256-verified community package archives & Ed25519-signed registry index."
+          body: |
+            **EN:** This is the rolling package storage behind the official mpvhub Plugin Store, keeping all 32 ready-to-install plugins, visual shaders, subtitle fonts, and 7 starter packs automatically verified and ready for one-click install.
+
+            **中文：** 这是 mpvhub 官方插件商店的滚动资源仓库，为全部 32 款即装即用插件、画面滤镜、字幕字体和 7 套新手套装提供自动校验与一键下载支持。
+
+            ---
+            **Technical details / 技术细节:** [Commit history (`main`)](https://github.com/BeingNoAbility/mpvhub-registry/commits/main) · [`${{ github.sha }}`](https://github.com/BeingNoAbility/mpvhub-registry/commit/${{ github.sha }})
           files: dist/release-blobs/*
 
       - name: Deploy lightweight index, pure script/shader blobs & public catalog to gh-pages

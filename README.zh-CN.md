@@ -58,3 +58,12 @@
 在仓库 **Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`** 启用 GitHub Pages。
 
 </details>
+
+---
+
+## 赞助支持
+
+如果 `mpvhub` 官方插件源为你省下了折腾时间，欢迎请作者喝杯咖啡，支持插件收录与持续维护：
+
+- **爱发电（Afdian）**：[afdian.com/a/BeingNoAbility](https://afdian.com/a/BeingNoAbility)
+- **Ko-fi**：[ko-fi.com/beingnoability](https://ko-fi.com/beingnoability)

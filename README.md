@@ -58,3 +58,12 @@ Configure the same official Ed25519 signing keypair used by `BeingNoAbility/mpvh
 Enable GitHub Pages in **Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`**.
 
 </details>
+
+---
+
+## Support
+
+If the `mpvhub` plugin registry saves you time, consider buying me a coffee or supporting ongoing curation and maintenance:
+
+- **Ko-fi**: [ko-fi.com/beingnoability](https://ko-fi.com/beingnoability)
+- **爱发电 (Afdian)**: [afdian.com/a/BeingNoAbility](https://afdian.com/a/BeingNoAbility)

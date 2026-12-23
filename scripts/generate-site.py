@@ -20,6 +20,7 @@ HTML_TEMPLATE = """<!doctype html>
   <title>mpvhub Plugin Store</title>
   <style>
     :root, :root[data-theme="light"] {
+      color-scheme: light;
       --bg: #f6f4ef; --panel: #ffffff; --panel-2: #f7f4ee; --inset: #f2eee6;
       --border: rgba(44,38,32,0.09); --border-strong: rgba(44,38,32,0.17);
       --hover: rgba(44,38,32,0.05); --text: #231f1b; --muted: #6e665d;
@@ -34,6 +35,7 @@ HTML_TEMPLATE = """<!doctype html>
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --bg: #151311; --panel: #211e1a; --panel-2: #2b2722; --inset: #181512;
         --border: rgba(242,232,218,0.09); --border-strong: rgba(242,232,218,0.18);
         --hover: rgba(255,245,232,0.06); --text: #f3ede4; --muted: #a69c90;
@@ -48,6 +50,7 @@ HTML_TEMPLATE = """<!doctype html>
       }
     }
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #151311; --panel: #211e1a; --panel-2: #2b2722; --inset: #181512;
       --border: rgba(242,232,218,0.09); --border-strong: rgba(242,232,218,0.18);
       --hover: rgba(255,245,232,0.06); --text: #f3ede4; --muted: #a69c90;
@@ -66,14 +69,31 @@ HTML_TEMPLATE = """<!doctype html>
     .stack { display: flex; flex-direction: column; gap: 18px; }
     .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .between { justify-content: space-between; }
+    [hidden] { display: none !important; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
-    .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .recipe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .recipe-grid.collapsed > .recipe-mini:nth-child(n+5) { display: none; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow-sm); transition: box-shadow 0.16s, border-color 0.16s, transform 0.12s; }
     .card.interactive:hover { box-shadow: var(--shadow-hover); border-color: var(--accent-border); transform: translateY(-1px); }
     .card.inset { background: var(--inset); box-shadow: none; }
-    .hero { background: linear-gradient(150deg, var(--accent-bg) 0%, var(--panel) 58%); border: 1px solid var(--accent-border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
-    .recipe-card { position: relative; overflow: hidden; padding-top: 23px; }
-    .ribbon { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, var(--accent), #f0ad78); }
+    .hero { background: linear-gradient(150deg, var(--accent-bg) 0%, var(--panel) 58%); border: 1px solid var(--accent-border); border-radius: 18px; padding: 24px 28px; box-shadow: var(--shadow-sm); }
+    .recipe-mini {
+      position: relative; overflow: hidden; text-align: left;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+      gap: 5px; padding: 13px 14px 11px; width: 100%; min-width: 0; white-space: normal;
+      border-radius: 13px; background: var(--panel); border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm); font-weight: 400;
+      transition: box-shadow 0.16s, border-color 0.16s, transform 0.12s, background 0.15s;
+    }
+    .recipe-mini:hover { background: var(--panel); box-shadow: var(--shadow-hover); border-color: var(--accent-border); transform: translateY(-1px); }
+    .recipe-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .recipe-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .recipe-mini-title { font-weight: 600; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .recipe-mini-count { font-size: 11px; padding: 2px 7px; flex-shrink: 0; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+    .recipe-mini:hover .recipe-mini-count { color: var(--accent-soft); background: var(--accent-bg); border-color: var(--accent-border); }
+    .recipe-mini-desc { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .ribbon { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), #f0ad78); }
+    .recipe-mini .ribbon { height: 3.5px; }
     .ribbon.mood-anime { background: linear-gradient(90deg, #9b6ee6, #e582a2); }
     .ribbon.mood-cinema { background: linear-gradient(90deg, #d98e32, #e5b85c); }
     .ribbon.mood-laptop { background: linear-gradient(90deg, #329b72, #6bc2a0); }
@@ -111,16 +131,34 @@ HTML_TEMPLATE = """<!doctype html>
     .cmd-box button { white-space: nowrap; flex-shrink: 0; padding: 4px 10px; font-size: 12px; }
     .step-dot { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-bg); color: var(--accent-soft); font-size: 12px; font-weight: 700; flex-shrink: 0; }
     .modal-backdrop { position: fixed; inset: 0; background: var(--backdrop); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
-    .modal-card { max-width: 540px; width: 100%; max-height: 86vh; overflow: auto; box-shadow: var(--shadow-modal); border-color: var(--border-strong); }
+    .modal-card { max-width: 560px; width: 100%; max-height: 86vh; overflow: auto; box-shadow: var(--shadow-modal); border-color: var(--border-strong); }
+    .modal-card.has-ribbon { position: relative; overflow-x: hidden; padding-top: 24px; }
+    .modal-opts { background: var(--inset); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin-top: 6px; overflow-x: auto; }
     .info-box { padding: 10px 13px; border-radius: 10px; background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent-soft); font-size: 12.5px; }
     .ok-box { padding: 10px 13px; border-radius: 10px; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); font-size: 12.5px; }
     details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; list-style: none; }
     details summary::-webkit-details-marker { display: none; }
+    details summary::before { content: '▸'; display: inline-block; margin-right: 5px; }
+    details[open] > summary::before { content: '▾'; }
     details summary:hover { color: var(--text); }
     footer { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 12px; }
+    @media (max-width: 959px) {
+      .recipe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .recipe-grid.collapsed > .recipe-mini:nth-child(n+5) { display: flex; }
+      .recipe-grid.collapsed > .recipe-mini:nth-child(n+4) { display: none; }
+    }
     @media (max-width: 720px) {
       .hero { padding: 20px; }
       input[type="search"] { width: 100%; }
+      .recipe-grid.collapsed {
+        display: flex; overflow-x: auto; gap: 10px; scroll-snap-type: x mandatory;
+        padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+      }
+      .recipe-grid.collapsed > .recipe-mini,
+      .recipe-grid.collapsed > .recipe-mini:nth-child(n+4) {
+        display: flex; flex: 0 0 236px; scroll-snap-align: start;
+      }
+      .recipe-grid:not(.collapsed) { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -154,12 +192,15 @@ HTML_TEMPLATE = """<!doctype html>
       <div class="row" id="heroStats"></div>
     </header>
 
-    <section class="stack" style="gap:12px" id="recipesSection">
+    <section class="stack" style="gap:10px" id="recipesSection">
       <div class="sec-head">
-        <h2 id="recipesTitle"></h2>
-        <span class="small muted" id="recipesHint"></span>
+        <div class="row" style="gap:10px;align-items:baseline">
+          <h2 id="recipesTitle"></h2>
+          <span class="small muted" id="recipesHint"></span>
+        </div>
+        <button id="recipesToggle" type="button" class="ghost small" aria-expanded="false" aria-controls="recipesGrid"></button>
       </div>
-      <div class="recipe-grid" id="recipesGrid"></div>
+      <div class="recipe-grid collapsed" id="recipesGrid"></div>
     </section>
 
     <section class="stack" style="gap:12px" id="catalogSection">
@@ -192,6 +233,15 @@ HTML_TEMPLATE = """<!doctype html>
     const RELEASES_URL = 'https://github.com/BeingNoAbility/mpvhub/releases/latest';
     const CAT_ORDER = { ui: 0, extension: 1, script: 2, shader: 3, font: 4 };
     const CAT_GLYPH = { ui: 'UI', extension: 'EX', script: 'SC', shader: 'FX', font: 'Aa' };
+    const RECIPE_ORDER = {
+      'mpvhub-essentials': 0,
+      'minimal-modern': 1,
+      'anime-danmaku': 2,
+      'cinema-hdr': 3,
+      'laptop-eco': 4,
+      'language-learning': 5,
+      'bedtime-cozy': 6,
+    };
 
     const I18N = {
       en: {
@@ -204,7 +254,13 @@ HTML_TEMPLATE = """<!doctype html>
         statPacks: '{n} Curated Starter Packs',
         statSigned: 'Officially Signed & Verified',
         recipesTitle: 'Featured Starter Packs',
-        recipesHint: 'Pick a curated bundle and install everything in one click inside mpvhub',
+        recipesHint: 'Click any pack for full details & one-click install',
+        recipesExpand: 'Show all ({n}) ▾',
+        recipesCollapse: 'Show fewer ▴',
+        packPkgCount: '{n} plugins',
+        modalOptsToggle: 'View {n} included playback & plugin optimizations',
+        modalMpvOpts: 'Managed mpv.conf options:',
+        modalScriptOpts: 'Recommended plugin defaults:',
         catalogTitle: 'All Plugins & Filters',
         catalogShowing: '{n} item(s)',
         search: 'Search plugins, subtitles, UI, filters...',
@@ -215,14 +271,14 @@ HTML_TEMPLATE = """<!doctype html>
         langSwitch: '简体中文',
         themeAuto: 'Theme: Auto', themeLight: 'Theme: Light', themeDark: 'Theme: Dark',
         trustSummary: 'Every package and starter pack is protected by official digital signatures and local SHA-256 verification.',
-        trustToggle: '▸ View cryptographic signing & refresh details',
+        trustToggle: 'View cryptographic signing & refresh details',
         registryRepo: 'Registry Repository ↗',
         modalClose: 'Close',
         modalStep1Pkg: 'Already have mpvhub? Open Plugin Store and search for "{name}" to install in one click.',
         modalStep1Pack: 'Already have mpvhub? Open Plugin Store → Starter Packs and click "{name}" to apply in one click.',
         modalStep2: 'New to mpvhub? Download the lightweight desktop companion app — zero bloat, works with standard mpv.',
         modalCopyName: 'Copy Name', modalCopied: 'Copied',
-        modalCliToggle: '▸ Terminal / CLI install command',
+        modalCliToggle: 'Terminal / CLI install command',
         copy: 'Copy', copied: 'Copied',
         safetyHelper: 'Safety note: Includes a lightweight helper program or network feature that runs alongside mpv. Every file is verified with official digital signatures and checksums.',
         safetyPure: 'Safety note: Pure scripts and filters only — verified with official digital signatures and checksums.',
@@ -238,7 +294,13 @@ HTML_TEMPLATE = """<!doctype html>
         statPacks: '{n} 套精选开箱套装',
         statSigned: '官方数字签名保护',
         recipesTitle: '精选开箱套装',
-        recipesHint: '不知道怎么搭配？在 mpvhub 里一键安装整套观影方案',
+        recipesHint: '点击任意套装查看包含插件与一键安装方式',
+        recipesExpand: '展开全部 ({n}) ▾',
+        recipesCollapse: '收起 ▴',
+        packPkgCount: '{n} 款插件',
+        modalOptsToggle: '查看包含的 {n} 项画质与插件默认优化',
+        modalMpvOpts: '托管 mpv.conf 参数：',
+        modalScriptOpts: '套装推荐插件设置：',
         catalogTitle: '全部插件与滤镜',
         catalogShowing: '共 {n} 款',
         search: '搜索插件、字幕、弹幕、界面...',
@@ -249,14 +311,14 @@ HTML_TEMPLATE = """<!doctype html>
         langSwitch: 'English',
         themeAuto: '主题：自动', themeLight: '主题：浅色', themeDark: '主题：暗色',
         trustSummary: '全部插件与套装均受官方数字签名与本地完整性校验保护，安全可信。',
-        trustToggle: '▸ 查看官方签名序号与有效期明细',
+        trustToggle: '查看官方签名序号与有效期明细',
         registryRepo: '仓库源码 ↗',
         modalClose: '关闭',
         modalStep1Pkg: '已安装 mpvhub？打开桌面端「插件商店」，搜索「{name}」即可一键安装。',
         modalStep1Pack: '已安装 mpvhub？打开桌面端「插件商店 → 精选套装」，点击「{name}」即可一键应用。',
         modalStep2: '还没有 mpvhub？下载轻量桌面应用，无需手改配置，直接管理原版 mpv。',
         modalCopyName: '复制名称', modalCopied: '已复制',
-        modalCliToggle: '▸ 终端用户命令行安装 (CLI)',
+        modalCliToggle: '终端用户命令行安装 (CLI)',
         copy: '复制', copied: '已复制',
         safetyHelper: '安全提示：包含随 mpv 运行的轻量助手程序或联网功能，所有文件均已通过官方数字签名与完整性校验。',
         safetyPure: '安全提示：均为纯脚本/滤镜插件，已通过官方数字签名与完整性校验。',
@@ -276,7 +338,16 @@ HTML_TEMPLATE = """<!doctype html>
     let catalog = null;
     let activeCat = 'all';
     let query = '';
+    let recipesExpanded = false;
     let modalItem = null;
+    let lastTriggerEl = null;
+
+    function detectOSKey() {
+      const ua = (navigator.userAgent || '').toLowerCase();
+      if (ua.includes('win')) return 'windows';
+      if (ua.includes('mac')) return 'darwin';
+      return 'linux';
+    }
 
     function detectOSLabel() {
       const ua = (navigator.userAgent || '').toLowerCase();
@@ -333,29 +404,95 @@ HTML_TEMPLATE = """<!doctype html>
       }
     }
 
-    function renderModal(pkgById) {
+    function closeModal() {
+      modalItem = null;
+      const host = document.getElementById('modalHost');
+      host.replaceChildren();
+      if (lastTriggerEl && lastTriggerEl.isConnected && typeof lastTriggerEl.focus === 'function') {
+        lastTriggerEl.focus();
+      }
+      lastTriggerEl = null;
+    }
+
+    function renderModal(pkgById, shouldFocus) {
       const host = document.getElementById('modalHost');
       host.replaceChildren();
       if (!modalItem) return;
 
       const backdrop = el('div', 'modal-backdrop');
-      backdrop.onclick = (e) => { if (e.target === backdrop) { modalItem = null; renderModal(pkgById); } };
+      backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
 
-      const card = el('div', 'card modal-card stack');
+      const card = el('div', modalItem.mood ? 'card modal-card has-ribbon stack' : 'card modal-card stack');
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-labelledby', 'modalTitle');
       card.style.gap = '14px';
 
+      if (modalItem.mood) {
+        card.append(el('div', 'ribbon ' + modalItem.mood));
+      }
+
       const head = el('div', 'row between');
-      head.append(el('strong', '', modalItem.title));
+      const titleEl = el('strong', '', modalItem.title);
+      titleEl.id = 'modalTitle';
+      titleEl.style.fontSize = '16px';
+      head.append(titleEl);
       const closeBtn = el('button', 'ghost small', t('modalClose'));
       closeBtn.type = 'button';
-      closeBtn.onclick = () => { modalItem = null; renderModal(pkgById); };
+      closeBtn.onclick = () => closeModal();
       head.append(closeBtn);
       card.append(head);
 
       if (modalItem.desc) {
         card.append(el('div', 'small muted', modalItem.desc));
+      }
+
+      if (modalItem.kind === 'recipe' && (modalItem.packages || []).length > 0) {
+        const incWrap = el('div', 'stack');
+        incWrap.style.gap = '6px';
+        incWrap.append(el('span', 'small muted', t('includes')));
+        const pills = el('div', 'row');
+        pills.style.gap = '6px';
+        modalItem.packages.forEach((pid) => {
+          const pm = pkgById && pkgById[pid];
+          const label = pm ? locField(pm.name, pm.l10n, 'name') : pid;
+          pills.append(el('span', 'badge', label));
+        });
+        incWrap.append(pills);
+        card.append(incWrap);
+
+        const mpvOpts = modalItem.mpvOpts || [];
+        const scriptOpts = modalItem.scriptOpts || [];
+        const totalOpts = mpvOpts.length + scriptOpts.length;
+        if (totalOpts > 0) {
+          const optDet = el('details');
+          optDet.append(el('summary', '', t('modalOptsToggle', { n: totalOpts })));
+          const optWrap = el('div', 'stack');
+          optWrap.style.gap = '8px';
+          optWrap.style.marginTop = '8px';
+          if (mpvOpts.length > 0) {
+            const mpvSec = el('div');
+            mpvSec.append(el('div', 'small muted', t('modalMpvOpts')));
+            const box = el('div', 'modal-opts');
+            mpvOpts.forEach(([k, v]) => { box.append(el('div', '', k + '=' + v)); });
+            mpvSec.append(box);
+            optWrap.append(mpvSec);
+          }
+          if (scriptOpts.length > 0) {
+            const scSec = el('div');
+            scSec.append(el('div', 'small muted', t('modalScriptOpts')));
+            const box = el('div', 'modal-opts');
+            scriptOpts.forEach((entry) => {
+              const pm = pkgById && pkgById[entry.pkgId];
+              const pName = pm ? locField(pm.name, pm.l10n, 'name') : entry.pkgId;
+              box.append(el('div', '', pName + ': ' + entry.key + '=' + entry.val));
+            });
+            scSec.append(box);
+            optWrap.append(scSec);
+          }
+          optDet.append(optWrap);
+          card.append(optDet);
+        }
       }
 
       if (modalItem.hasHelperRisk) {
@@ -414,6 +551,7 @@ HTML_TEMPLATE = """<!doctype html>
 
       backdrop.append(card);
       host.append(backdrop);
+      if (shouldFocus) closeBtn.focus();
     }
 
     function render() {
@@ -442,55 +580,75 @@ HTML_TEMPLATE = """<!doctype html>
         el('span', 'badge', t('statPacks', { n: recipes.length }))
       );
 
-      // 1. Featured Starter Packs Section
+      // 1. Featured Starter Packs Section (compact single-row strip + click-to-expand modal)
+      const q = query.trim().toLowerCase();
+      const sortedRecipes = [...recipes].sort((a, b) => {
+        const oA = Object.prototype.hasOwnProperty.call(RECIPE_ORDER, a.id) ? RECIPE_ORDER[a.id] : 99;
+        const oB = Object.prototype.hasOwnProperty.call(RECIPE_ORDER, b.id) ? RECIPE_ORDER[b.id] : 99;
+        if (oA !== oB) return oA - oB;
+        return a.id.localeCompare(b.id);
+      });
+      const recipesSection = document.getElementById('recipesSection');
+      recipesSection.hidden = Boolean(q) || sortedRecipes.length === 0;
       document.getElementById('recipesTitle').textContent = t('recipesTitle');
       document.getElementById('recipesHint').textContent = t('recipesHint');
-      const rGrid = document.getElementById('recipesGrid');
-      rGrid.replaceChildren();
-      recipes.forEach((r) => {
-        const card = el('article', 'card interactive recipe-card stack');
-        card.style.justifyContent = 'space-between';
-        card.style.gap = '12px';
-        card.append(el('div', 'ribbon ' + moodClass(r.id)));
+      const toggleBtn = document.getElementById('recipesToggle');
+      toggleBtn.hidden = sortedRecipes.length <= 4;
+      toggleBtn.textContent = recipesExpanded ? t('recipesCollapse') : t('recipesExpand', { n: sortedRecipes.length });
+      toggleBtn.setAttribute('aria-expanded', recipesExpanded ? 'true' : 'false');
 
-        const top = el('div', 'stack');
-        top.style.gap = '8px';
+      const rGrid = document.getElementById('recipesGrid');
+      rGrid.className = recipesExpanded ? 'recipe-grid' : 'recipe-grid collapsed';
+      rGrid.replaceChildren();
+      const osKey = detectOSKey();
+      sortedRecipes.forEach((r) => {
+        const card = el('button', 'recipe-mini');
+        card.type = 'button';
+        const mood = moodClass(r.id);
+        card.append(el('div', 'ribbon ' + mood));
+
         const rName = locField(r.name, r.l10n, 'name');
         const rDesc = locField(r.description, r.l10n, 'description');
-        top.append(el('strong', '', rName), el('div', 'small muted', rDesc));
-
-        const incWrap = el('div', 'stack');
-        incWrap.style.gap = '5px';
-        incWrap.append(el('span', 'small muted', t('includes')));
-        const pills = el('div', 'row');
-        pills.style.gap = '6px';
+        const rPkgs = r.packages || [];
         let packHelperRisk = false;
-        (r.packages || []).forEach((pid) => {
+        rPkgs.forEach((pid) => {
           const pm = pkgById[pid];
-          const label = pm ? locField(pm.name, pm.l10n, 'name') : pid;
           if (pm && (pm.riskBadges || []).some((b) => b !== 'pure-script')) packHelperRisk = true;
-          pills.append(el('span', 'badge', label));
         });
-        incWrap.append(pills);
-        top.append(incWrap);
 
-        const foot = el('div', 'row between');
-        foot.style.paddingTop = '10px';
-        foot.style.borderTop = '1px solid var(--border)';
-        const instBtn = el('button', 'primary small', t('installPackBtn'));
-        instBtn.type = 'button';
-        instBtn.onclick = () => {
+        const head = el('div', 'recipe-mini-head');
+        head.append(
+          el('span', 'recipe-mini-title', rName),
+          el('span', 'badge recipe-mini-count', t('packPkgCount', { n: rPkgs.length }))
+        );
+        const descEl = el('span', 'recipe-mini-desc', rDesc);
+        card.append(head, descEl);
+
+        const mergedMpvOpts = Object.entries({ ...(r.options || {}), ...((r.osOptions && r.osOptions[osKey]) || {}) });
+        const scriptOpts = [];
+        const scDefaults = r.scriptOptsDefaults || {};
+        Object.keys(scDefaults).sort().forEach((pid) => {
+          const kv = scDefaults[pid] || {};
+          Object.keys(kv).sort().forEach((k) => {
+            scriptOpts.push({ pkgId: pid, key: k, val: kv[k] });
+          });
+        });
+
+        card.onclick = () => {
+          lastTriggerEl = card;
           modalItem = {
             kind: 'recipe',
+            mood,
             title: rName,
             desc: rDesc,
+            packages: rPkgs,
+            mpvOpts: mergedMpvOpts,
+            scriptOpts,
             cli: 'mpvhub install --recipe=' + r.id,
             hasHelperRisk: packHelperRisk,
           };
-          renderModal(pkgById);
+          renderModal(pkgById, true);
         };
-        foot.append(el('span', 'badge ok', t('ready')), instBtn);
-        card.append(top, foot);
         rGrid.append(card);
       });
 
@@ -509,7 +667,6 @@ HTML_TEMPLATE = """<!doctype html>
         catRow.append(b);
       });
 
-      const q = query.trim().toLowerCase();
       const pkgs = [...packages]
         .filter((p) => {
           if (activeCat !== 'all' && p.category !== activeCat) return false;
@@ -582,6 +739,7 @@ HTML_TEMPLATE = """<!doctype html>
             const inst = el('button', 'primary small', t('installBtn'));
             inst.type = 'button';
             inst.onclick = () => {
+              lastTriggerEl = inst;
               modalItem = {
                 kind: 'package',
                 title: pName,
@@ -589,7 +747,7 @@ HTML_TEMPLATE = """<!doctype html>
                 cli: 'mpvhub install ' + p.id,
                 hasHelperRisk,
               };
-              renderModal(pkgById);
+              renderModal(pkgById, true);
             };
             foot.append(inst);
           }
@@ -628,14 +786,17 @@ HTML_TEMPLATE = """<!doctype html>
       applyTheme();
       render();
     };
+    document.getElementById('recipesToggle').onclick = () => {
+      recipesExpanded = !recipesExpanded;
+      render();
+    };
     document.getElementById('search').oninput = (e) => {
       query = e.target.value || '';
       render();
     };
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modalItem) {
-        modalItem = null;
-        render();
+        closeModal();
       }
     });
     fetch('./v1/catalog.json', { cache: 'no-store' })

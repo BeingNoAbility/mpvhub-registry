@@ -24,7 +24,7 @@ Browse all **32 ready-to-install packages** and **7 one-click Starter Packs** on
 <summary><strong>Architecture, Supply-Chain Verification & Endpoints</strong></summary>
 
 ### Homebrew-Style Separation & Zero-Trust Delivery
-- **Declarative Metadata & Recipes (`packages/`, `recipes/`)**: Sharded YAML manifests validated against the frozen v1 JSON Schemas (`schema/mpv-pkg.schema.json`, `schema/recipe.schema.json`, canonical source in `BeingNoAbility/mpvhub`) plus cross-package & intra-recipe default hotkey zero-conflict checks (`scripts/build-index.py`).
+- **Declarative Metadata & Recipes (`packages/`, `recipes/`)**: Sharded YAML manifests validated against the `mpvhub` JSON Schemas (`schema/mpv-pkg.schema.json`, `schema/recipe.schema.json`, canonical source in `BeingNoAbility/mpvhub`) plus cross-package & intra-recipe default hotkey zero-conflict checks (`scripts/build-index.py`).
 - **SHA-256 Upstream Locking (`upstream-lock.yaml`)**: Every community script, shader, font pack, and cross-platform binary is fetched from pinned immutable upstream releases/commits and verified against exact SHA-256 digests before deterministic repacking via `mpvhub-regtool pack`.
 - **Two-Tier Distribution**:
   - **`gh-pages` branch**: Hosts `v1/index.v1.json.gz`, `v1/index.v1.sig.json`, the static catalog site, and lightweight `<= 2 MiB` pure Lua/GLSL/font `any/any` archives (`v1/blobs/*`) served via GitHub Pages & jsDelivr.
@@ -53,7 +53,7 @@ Configure the same official Ed25519 signing keypair used by `BeingNoAbility/mpvh
 - Repository Variable `MPVHUB_REGISTRY_KEY_ID` (e.g. `official-2026`)
 - Repository Variable `MPVHUB_REGISTRY_PUBKEY_HEX` (64-char hex Ed25519 public key)
 - Repository Secret `MPVHUB_REGISTRY_PRIVKEY` (128-char hex Ed25519 private key)
-- Optional Secret `MPVHUB_RELEASE_SYNC_TOKEN` (fine-grained PAT with `contents:write` on `BeingNoAbility/mpvhub` to mirror `index.v1.*` for legacy `v1.0.0` clients)
+- Optional Secret `MPVHUB_RELEASE_SYNC_TOKEN` (fine-grained PAT with `contents:write` on `BeingNoAbility/mpvhub` to mirror `index.v1.*` to the main repository release assets)
 
 Enable GitHub Pages in **Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`**.
 

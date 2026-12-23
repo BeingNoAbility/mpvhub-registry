@@ -24,7 +24,7 @@
 <summary><strong>架构设计、供应链验签与公共端点</strong></summary>
 
 ### Homebrew 式解耦与零信任分发
-- **声明式元数据与配方（`packages/`、`recipes/`）**：纯分片 YAML 清单，严格对齐 `BeingNoAbility/mpvhub` 的冻结 v1 JSON Schema（`schema/mpv-pkg.schema.json`、`schema/recipe.schema.json`），并经 `scripts/build-index.py` 自动执行跨官方包与同配方内默认热键零冲突校验。
+- **声明式元数据与配方（`packages/`、`recipes/`）**：纯分片 YAML 清单，严格对齐 `BeingNoAbility/mpvhub` 的 JSON Schema（`schema/mpv-pkg.schema.json`、`schema/recipe.schema.json`），并经 `scripts/build-index.py` 自动执行跨官方包与同配方内默认热键零冲突校验。
 - **SHA-256 不可变上游锁定（`upstream-lock.yaml`）**：所有社区脚本、着色器、字体包与跨平台二进制均固定拉取不可变上游版本/提交，先核对精确 SHA-256，再由 `mpvhub-regtool pack` 确定性重打包。
 - **双层加速分发**：
   - **`gh-pages` 分支**：仅托管 `v1/index.v1.json.gz`、`v1/index.v1.sig.json`、静态商店前端及 `<= 2 MiB` 的轻量纯脚本/着色器/字体包（`v1/blobs/*`），同时通过 GitHub Pages 与 jsDelivr 加速。
@@ -53,7 +53,7 @@
 - Repository Variable `MPVHUB_REGISTRY_KEY_ID`（如 `official-2026`）
 - Repository Variable `MPVHUB_REGISTRY_PUBKEY_HEX`（64 位十六进制 Ed25519 公钥）
 - Repository Secret `MPVHUB_REGISTRY_PRIVKEY`（128 位十六进制 Ed25519 私钥）
-- 可选 Secret `MPVHUB_RELEASE_SYNC_TOKEN`（拥有 `BeingNoAbility/mpvhub` `contents:write` 权限的 Fine-grained PAT，用于向旧版客户端兼容镜像 `index.v1.*`）
+- 可选 Secret `MPVHUB_RELEASE_SYNC_TOKEN`（拥有 `BeingNoAbility/mpvhub` `contents:write` 权限的 Fine-grained PAT，用于向主仓库 Release 资产同步镜像 `index.v1.*`）
 
 在仓库 **Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`** 启用 GitHub Pages。
 

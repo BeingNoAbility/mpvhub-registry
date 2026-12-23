@@ -5,6 +5,11 @@ packages:
   tomasklaen/uosc:
     version: "5.13.0"
     kind: uosc-cross-ziggy
+    provenance:
+      sourceRepo: "https://github.com/tomasklaen/uosc"
+      sourceCommit: "d124c2c930d69446448022851373e00ae592390d"
+      sourceTag: "5.13.0"
+      builtBy: "github-actions"
     sources:
       uosc_zip:
         url: "https://github.com/tomasklaen/uosc/releases/download/5.13.0/uosc.zip"
@@ -22,6 +27,11 @@ packages:
   samillion/modernz:
     version: "0.3.3"
     kind: files-any
+    provenance:
+      sourceRepo: "https://github.com/Samillion/ModernZ"
+      sourceCommit: "1e405f02459328d9f51c24945892010f14d9c825"
+      sourceTag: "v0.3.3"
+      builtBy: "upstream-release"
     files:
       - url: "https://github.com/Samillion/ModernZ/releases/download/v0.3.3/modernz.lua"
         sha256: "c36aef0152d3fdb0c769cefe7074648b457ed50ea4ddcc402b778bec23ca32c8"
@@ -75,6 +85,11 @@ packages:
   bloc97/anime4k:
     version: "4.0.1"
     kind: zip-shaders-any
+    provenance:
+      sourceRepo: "https://github.com/bloc97/Anime4K"
+      sourceCommit: "4029bf701ecaa15f163cdc49cffe5501c1acf410"
+      sourceTag: "v4.0.1"
+      builtBy: "upstream-release"
     zip_url: "https://github.com/bloc97/Anime4K/releases/download/v4.0.1/Anime4K_v4.0.zip"
     zip_sha256: "139cd282086457c5adc79caf7b75b8b825091d71c9b54958c18745fea62d7ed7"
     dest_dir: "shaders/anime4k"
@@ -102,6 +117,11 @@ packages:
   igv/fsrcnnx:
     version: "1.1.0"
     kind: files-any
+    provenance:
+      sourceRepo: "https://github.com/igv/FSRCNN-TensorFlow"
+      sourceCommit: "1aa11ab0e1fc12741fdb84cef31da5619a478670"
+      sourceTag: "1.1"
+      builtBy: "upstream-release"
     files:
       - url: "https://github.com/igv/FSRCNN-TensorFlow/releases/download/1.1/FSRCNNX_x2_8-0-4-1.glsl"
         sha256: "e800dbc5c1c95185cc82216c597724533ff5f2880179f256eef600f03e8dc2ae"
@@ -215,6 +235,11 @@ packages:
   christoph-heinrich/quality-menu:
     version: "4.2.1"
     kind: files-any
+    provenance:
+      sourceRepo: "https://github.com/christoph-heinrich/mpv-quality-menu"
+      sourceCommit: "5a50f1ee938121330e29e2b032c1b85995fc4043"
+      sourceTag: "v4.2.1"
+      builtBy: "upstream-release"
     files:
       - url: "https://github.com/christoph-heinrich/mpv-quality-menu/releases/download/v4.2.1/quality-menu.lua"
         sha256: "a5fdbfdc9bd90d87ca12a3429873d08ee46eab658d3d7835d2414eb416c463d0"
@@ -229,6 +254,11 @@ packages:
   lxgw/wenkai-lite:
     version: "1.530.0"
     kind: files-any
+    provenance:
+      sourceRepo: "https://github.com/lxgw/LxgwWenKai-Lite"
+      sourceCommit: "b712c83d98acf977bacfb7fb010207802808bda9"
+      sourceTag: "v1.530"
+      builtBy: "upstream-release"
     files:
       - url: "https://github.com/lxgw/LxgwWenKai-Lite/releases/download/v1.530/LXGWWenKaiLite-Regular.ttf"
         sha256: "f799a538a3355877e597a0ae04050e897932c9ae7689eb9227c2953c5dd549ea"
@@ -240,6 +270,11 @@ packages:
   rsms/inter:
     version: "4.1.0"
     kind: zip-extract-any
+    provenance:
+      sourceRepo: "https://github.com/rsms/inter"
+      sourceCommit: "e3a3d4c57d5ecc01453a575621882a384c1995a3"
+      sourceTag: "v4.1"
+      builtBy: "upstream-release"
     zip_url: "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
     zip_sha256: "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
     extract:

@@ -140,6 +140,13 @@ def extract_provenance(spec: dict) -> dict | None:
                 "sourceCommit": m.group(3),
                 "builtBy": built_by,
             }
+        m = re.match(r"^https://gist\.githubusercontent\.com/([^/]+)/([0-9a-f]+)/raw/([0-9a-f]{40})/", u)
+        if m:
+            return {
+                "sourceRepo": f"https://gist.github.com/{m.group(1)}/{m.group(2)}",
+                "sourceCommit": m.group(3),
+                "builtBy": built_by,
+            }
     return None
 
 

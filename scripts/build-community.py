@@ -166,11 +166,34 @@ def collect_scan_summary(metas: list) -> tuple[list, list]:
     return sorted(caps), findings
 
 
+def extract_header_license(file_path: str) -> str:
+    """Extract leading '//' comment license block from a GLSL shader header."""
+    lines = []
+    with open(file_path, "r", encoding="utf-8", errors="replace") as fh:
+        for raw in fh:
+            stripped = raw.rstrip("\r\n")
+            if stripped.startswith("//"):
+                body = stripped[2:]
+                if body.startswith(" "):
+                    body = body[1:]
+                lines.append(body)
+            elif not lines and stripped.strip() == "":
+                continue
+            else:
+                break
+    text = "\n".join(lines).strip()
+    if not text:
+        raise RuntimeError(f"Failed to extract leading '//' license header from {file_path}")
+    return text + "\n"
+
+
 def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, release_dir: str, pages_dir: str, release_base: str) -> tuple[list, list]:
     slug_safe = pkg_id.replace("/", "-")
     ver = spec["version"]
     archive_name = f"{slug_safe}-{ver}-any.tar.gz"
     out_path = os.path.join(release_dir, archive_name)
+    repo_root = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    licenses_root = os.path.realpath(os.path.join(repo_root, "licenses"))
 
     with tempfile.TemporaryDirectory(prefix="mpvhub-pkg-") as stage:
         has_doc = False
@@ -185,6 +208,26 @@ def build_files_any(pkg_id: str, spec: dict, regtool: str, cache_dir: str, relea
             if dest.upper().startswith(("LICENSE", "README")):
                 has_doc = True
             provenance_lines.append(f"- `{dest}` <- {item['url']} (sha256: `{item['sha256']}`)")
+        for lf in spec.get("local_files", []):
+            src_rel = safe_relpath(lf["src"])
+            dest = safe_relpath(lf["dest"])
+            src_abs = os.path.realpath(os.path.join(repo_root, src_rel))
+            if not (src_abs == licenses_root or src_abs.startswith(licenses_root + os.sep)):
+                raise RuntimeError(f"{pkg_id}: local_files src must reside inside licenses/: {src_rel}")
+            if not os.path.isfile(src_abs):
+                raise RuntimeError(f"{pkg_id}: local_files src missing: {src_rel}")
+            full = os.path.join(stage, dest)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            shutil.copy2(src_abs, full)
+            if dest.upper().startswith(("LICENSE", "COPYING", "NOTICE", "README")):
+                has_doc = True
+        hdr_src = spec.get("license_from_header")
+        if hdr_src:
+            staged_hdr = os.path.join(stage, safe_relpath(hdr_src))
+            lic_text = extract_header_license(staged_hdr)
+            with open(os.path.join(stage, "LICENSE"), "w", encoding="utf-8") as fh:
+                fh.write(lic_text)
+            has_doc = True
         if not has_doc:
             with open(os.path.join(stage, "README.md"), "w", encoding="utf-8") as fh:
                 fh.write("\n".join(provenance_lines) + "\n")
@@ -401,6 +444,17 @@ def build_uosc_cross(pkg_id: str, spec: dict, regtool: str, cache_dir: str, rele
             fh.write(uosc_conf)
         with open(os.path.join(base_stage, "LICENSE"), "wb") as fh:
             fh.write(uosc_license)
+        prov = spec.get("provenance") or {}
+        notice_lines = [
+            f"uosc {ver} — LGPL-2.1 Corresponding Source Notice",
+            f"Upstream Repository: {prov.get('sourceRepo', 'https://github.com/tomasklaen/uosc')}",
+            f"Upstream Tag / Commit: {prov.get('sourceTag', ver)} ({prov.get('sourceCommit', '')})",
+            f"Corresponding Source Tarball: {srcs['uosc_src_tar']['url']}",
+            f"Source Tarball SHA-256: {srcs['uosc_src_tar']['sha256']}",
+            "Build Script: https://github.com/BeingNoAbility/mpvhub-registry/blob/main/scripts/build-community.py",
+        ]
+        with open(os.path.join(base_stage, "NOTICE"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(notice_lines) + "\n")
 
         # 3. Cross-compile ziggy natively for every (os, arch) and pack deterministically
         for goos, goarch in TARGETS:

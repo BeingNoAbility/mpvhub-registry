@@ -81,6 +81,12 @@ packages:
       - url: "https://raw.githubusercontent.com/mpv-player/mpv/af4a2cd74959d5f734f3d772dae7362c661cf740/TOOLS/lua/autoload.lua"
         sha256: "5d2f5491edf1c9857932a4fd816413651d110345e7e57b5ad915f74fb4d516ca"
         dest: "scripts/autoload.lua"
+      - url: "https://raw.githubusercontent.com/mpv-player/mpv/af4a2cd74959d5f734f3d772dae7362c661cf740/LICENSE.LGPL"
+        sha256: "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        dest: "LICENSE"
+      - url: "https://raw.githubusercontent.com/mpv-player/mpv/af4a2cd74959d5f734f3d772dae7362c661cf740/Copyright"
+        sha256: "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        dest: "NOTICE"
 
   bloc97/anime4k:
     version: "4.0.1"
@@ -105,6 +111,11 @@ packages:
       - url: "https://gist.githubusercontent.com/igv/2364ffa6e81540f29cb7ab4c9bc05b6b/raw/a8feaac97835c211fa3ebcabf90db149a254187b/SSimSuperRes.glsl"
         sha256: "a8b27115840c60045250411b375e0188000217258ad776eeb51724c97815460f"
         dest: "shaders/SSimSuperRes.glsl"
+    local_files:
+      - src: "licenses/LGPL-3.0.txt"
+        dest: "LICENSE"
+      - src: "licenses/GPL-3.0.txt"
+        dest: "COPYING"
 
   igv/krigbilateral:
     version: "1.0.0"
@@ -113,6 +124,11 @@ packages:
       - url: "https://gist.githubusercontent.com/igv/a015fc885d5c22e6891820ad89555637/raw/d7f39734d6aff4c0989f32a4530b1b010e64bda3/KrigBilateral.glsl"
         sha256: "8a4798abb77b83646fce0d71985ddfd14c9806e3be486e8fc7f5a5a8bd940cb0"
         dest: "shaders/KrigBilateral.glsl"
+    local_files:
+      - src: "licenses/LGPL-3.0.txt"
+        dest: "LICENSE"
+      - src: "licenses/GPL-3.0.txt"
+        dest: "COPYING"
 
   igv/fsrcnnx:
     version: "1.1.0"
@@ -126,6 +142,11 @@ packages:
       - url: "https://github.com/igv/FSRCNN-TensorFlow/releases/download/1.1/FSRCNNX_x2_8-0-4-1.glsl"
         sha256: "e800dbc5c1c95185cc82216c597724533ff5f2880179f256eef600f03e8dc2ae"
         dest: "shaders/FSRCNNX_x2_8-0-4-1.glsl"
+    local_files:
+      - src: "licenses/LGPL-3.0.txt"
+        dest: "LICENSE"
+      - src: "licenses/GPL-3.0.txt"
+        dest: "COPYING"
 
   igv/adaptive-sharpen:
     version: "1.0.0"
@@ -134,6 +155,7 @@ packages:
       - url: "https://gist.githubusercontent.com/igv/8a77e4eb8276753b54bb94c1c50c317e/raw/f496fcc10f7e9602ff9fd12f6ab4930ffb3ac470/adaptive-sharpen.glsl"
         sha256: "827fb3d662ac9a91b4075e9117fe6e1dbc1c06d85959ba719cdb954dfb7fb8e4"
         dest: "shaders/adaptive-sharpen.glsl"
+    license_from_header: "shaders/adaptive-sharpen.glsl"
 
   bjin/ravu:
     version: "1.0.0"

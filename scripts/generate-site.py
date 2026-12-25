@@ -136,6 +136,13 @@ HTML_TEMPLATE = """<!doctype html>
     .modal-opts { background: var(--inset); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin-top: 6px; overflow-x: auto; }
     .info-box { padding: 10px 13px; border-radius: 10px; background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent-soft); font-size: 12.5px; }
     .ok-box { padding: 10px 13px; border-radius: 10px; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); font-size: 12.5px; }
+    .shot-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+    .shot-card { padding: 0; overflow: hidden; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; text-align: left; }
+    .shot-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+    .shot-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; display: block; background: var(--inset); }
+    .shot-card span { padding: 7px 10px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shot-zoom-img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: var(--inset); border: 1px solid var(--border); }
+    .modal-card.wide { max-width: 860px; }
     details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; list-style: none; }
     details summary::-webkit-details-marker { display: none; }
     details summary::before { content: '▸'; display: inline-block; margin-right: 5px; }
@@ -159,6 +166,7 @@ HTML_TEMPLATE = """<!doctype html>
         display: flex; flex: 0 0 236px; scroll-snap-align: start;
       }
       .recipe-grid:not(.collapsed) { grid-template-columns: 1fr; }
+      .shot-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -190,6 +198,10 @@ HTML_TEMPLATE = """<!doctype html>
         </div>
       </div>
       <div class="row" id="heroStats"></div>
+      <details id="previewDetails">
+        <summary id="previewToggle"></summary>
+        <div class="shot-strip" id="shotStrip"></div>
+      </details>
     </header>
 
     <section class="stack" style="gap:10px" id="recipesSection">
@@ -289,6 +301,14 @@ HTML_TEMPLATE = """<!doctype html>
         modalStep2: 'New to mpvhub? Download the lightweight desktop companion app — zero bloat, works with standard mpv.',
         modalCopyName: 'Copy Name', modalCopied: 'Copied',
         modalCliToggle: 'Terminal / CLI install command',
+        byAuthor: 'by {ns}',
+        modalLicense: 'License',
+        modalWinNote: 'Windows tip: if SmartScreen prompts on first launch, click "More info -> Run anyway" (you can verify SHA256SUMS.txt first).',
+        modalMacNote: 'macOS Beta tip: if downloaded via browser, run `xattr -dr com.apple.quarantine /path/to/mpvhub` once.',
+        previewToggle: 'Preview desktop Studio & phone remote screenshots',
+        shotStore: 'Studio Plugin Store & Starter Packs',
+        shotMpvconf: 'Visual mpv.conf + Live Diff (Dark)',
+        shotCompanion: 'Phone Companion Remote (Wi-Fi)',
         copy: 'Copy', copied: 'Copied',
         emptySearch: 'No matching plugins found. Try another keyword or switch category.',
       },
@@ -337,6 +357,14 @@ HTML_TEMPLATE = """<!doctype html>
         modalStep2: '还没有 mpvhub？下载轻量桌面应用，无需手改配置，直接管理原版 mpv。',
         modalCopyName: '复制名称', modalCopied: '已复制',
         modalCliToggle: '终端用户命令行安装 (CLI)',
+        byAuthor: '作者：{ns}',
+        modalLicense: '开源许可',
+        modalWinNote: 'Windows 提示：未签名开源包首次打开如遇 SmartScreen 拦截，可核对 SHA256SUMS.txt 后点「更多信息 → 仍要运行」。',
+        modalMacNote: 'macOS Beta 提示：浏览器下载后首次运行请先执行 `xattr -dr com.apple.quarantine /path/to/mpvhub`。',
+        previewToggle: '展开查看桌面控制中心与手机遥控实机截图',
+        shotStore: '桌面端插件商店与精选开箱套装',
+        shotMpvconf: '可视化 mpv.conf 调参与 Diff 校验（深色）',
+        shotCompanion: '手机扫码副屏遥控器（局域网 Wi-Fi）',
         copy: '复制', copied: '已复制',
         emptySearch: '没有找到匹配的插件，换个关键词或分类试试吧。',
       },
@@ -430,6 +458,13 @@ HTML_TEMPLATE = """<!doctype html>
       lastTriggerEl = null;
     }
 
+    function formatBytes(n) {
+      if (!n || n <= 0) return '';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
     function renderModal(pkgById, shouldFocus) {
       const host = document.getElementById('modalHost');
       host.replaceChildren();
@@ -437,6 +472,30 @@ HTML_TEMPLATE = """<!doctype html>
 
       const backdrop = el('div', 'modal-backdrop');
       backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
+
+      if (modalItem.kind === 'screenshot') {
+        const card = el('div', 'card modal-card wide stack');
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-labelledby', 'modalTitle');
+        card.style.gap = '12px';
+        const head = el('div', 'row between');
+        const titleEl = el('strong', '', modalItem.title);
+        titleEl.id = 'modalTitle';
+        const closeBtn = el('button', 'ghost small', t('modalClose'));
+        closeBtn.type = 'button';
+        closeBtn.onclick = () => closeModal();
+        head.append(titleEl, closeBtn);
+        const img = document.createElement('img');
+        img.className = 'shot-zoom-img';
+        img.src = modalItem.src;
+        img.alt = modalItem.title;
+        card.append(head, img);
+        backdrop.append(card);
+        host.append(backdrop);
+        if (shouldFocus) closeBtn.focus();
+        return;
+      }
 
       const card = el('div', modalItem.mood ? 'card modal-card has-ribbon stack' : 'card modal-card stack');
       card.setAttribute('role', 'dialog');
@@ -458,6 +517,29 @@ HTML_TEMPLATE = """<!doctype html>
       closeBtn.onclick = () => closeModal();
       head.append(closeBtn);
       card.append(head);
+
+      if (modalItem.kind === 'package') {
+        const metaRow = el('div', 'row small');
+        metaRow.style.gap = '8px';
+        if (modalItem.pkgId) {
+          const ns = String(modalItem.pkgId).split('/')[0];
+          metaRow.append(el('span', 'muted', t('byAuthor', { ns })));
+        }
+        if (modalItem.license) {
+          metaRow.append(el('span', 'badge', t('modalLicense') + ': ' + modalItem.license));
+        }
+        if (modalItem.sizeBytes > 0) {
+          metaRow.append(el('span', 'badge', formatBytes(modalItem.sizeBytes)));
+        }
+        if (modalItem.homepage && /^https?:\\/\\//i.test(modalItem.homepage)) {
+          const up = el('a', 'small', t('upstream'));
+          up.href = modalItem.homepage;
+          up.target = '_blank';
+          up.rel = 'noopener noreferrer';
+          metaRow.append(up);
+        }
+        if (metaRow.childNodes.length > 0) card.append(metaRow);
+      }
 
       if (modalItem.desc) {
         card.append(el('div', 'small muted', modalItem.desc));
@@ -610,6 +692,12 @@ HTML_TEMPLATE = """<!doctype html>
       s2.append(s2Left, dl);
 
       stepBox.append(s1, s2);
+      const osKeyNow = detectOSKey();
+      if (osKeyNow === 'windows') {
+        stepBox.append(el('div', 'small muted', t('modalWinNote')));
+      } else if (osKeyNow === 'darwin') {
+        stepBox.append(el('div', 'small muted', t('modalMacNote')));
+      }
       card.append(stepBox);
 
       const det = el('details');
@@ -654,6 +742,31 @@ HTML_TEMPLATE = """<!doctype html>
         el('span', 'badge accent', t('statReady', { n: readyCount })),
         el('span', 'badge', t('statPacks', { n: recipes.length }))
       );
+
+      document.getElementById('previewToggle').textContent = t('previewToggle');
+      const shotBase = 'https://cdn.jsdelivr.net/gh/BeingNoAbility/mpvhub@main/docs/assets/';
+      const shots = [
+        { src: shotBase + (locale === 'zh-CN' ? 'studio-store-zh.png' : 'studio-store-en.png'), label: t('shotStore') },
+        { src: shotBase + 'studio-mpvconf-dark.png', label: t('shotMpvconf') },
+        { src: shotBase + 'companion-remote.png', label: t('shotCompanion') },
+      ];
+      const shotStrip = document.getElementById('shotStrip');
+      shotStrip.replaceChildren();
+      shots.forEach((sh) => {
+        const btn = el('button', 'shot-card');
+        btn.type = 'button';
+        const img = document.createElement('img');
+        img.src = sh.src;
+        img.alt = sh.label;
+        img.loading = 'lazy';
+        btn.append(img, el('span', '', sh.label));
+        btn.onclick = () => {
+          lastTriggerEl = btn;
+          modalItem = { kind: 'screenshot', title: sh.label, src: sh.src };
+          renderModal(pkgById, true);
+        };
+        shotStrip.append(btn);
+      });
 
       // 1. Featured Starter Packs Section (compact single-row strip + click-to-expand modal)
       const q = query.trim().toLowerCase();
@@ -790,9 +903,15 @@ HTML_TEMPLATE = """<!doctype html>
           const left = el('div', 'row');
           left.style.flexWrap = 'nowrap';
           left.style.minWidth = '0';
+          const ns = String(p.id || '').split('/')[0];
+          const titleStack = el('div', 'stack');
+          titleStack.style.gap = '2px';
+          titleStack.style.minWidth = '0';
+          titleStack.append(el('strong', '', pName));
+          if (ns) titleStack.append(el('span', 'small muted', t('byAuthor', { ns })));
           left.append(
             el('span', 'cat-dot ' + (p.category || 'script'), CAT_GLYPH[p.category] || 'PL'),
-            el('strong', '', pName)
+            titleStack
           );
           head.append(left, el('span', 'small muted', 'v' + p.version));
           top.append(head, el('div', 'small muted', pSum));
@@ -803,6 +922,9 @@ HTML_TEMPLATE = """<!doctype html>
           const fLeft = el('div', 'row');
           fLeft.style.gap = '8px';
           fLeft.append(el('span', hasArt ? 'badge ok' : 'badge', hasArt ? t('ready') : t('pending')));
+          if (p.license) {
+            fLeft.append(el('span', 'badge', p.license));
+          }
           if (p.homepage && /^https?:\\/\\//i.test(p.homepage)) {
             const link = el('a', 'small', t('upstream'));
             link.href = p.homepage;
@@ -813,14 +935,19 @@ HTML_TEMPLATE = """<!doctype html>
           foot.append(fLeft);
 
           if (hasArt) {
+            const osMatch = (p.artifacts || []).find((a) => a.os === osKey || a.os === 'any') || p.artifacts[0];
             const inst = el('button', 'primary small', t('installBtn'));
             inst.type = 'button';
             inst.onclick = () => {
               lastTriggerEl = inst;
               modalItem = {
                 kind: 'package',
+                pkgId: p.id,
                 title: pName,
                 desc: pSum,
+                license: p.license || '',
+                homepage: p.homepage || '',
+                sizeBytes: (osMatch && osMatch.size) || 0,
                 cli: 'mpvhub install ' + p.id,
                 capabilities: pCaps,
                 shaderPresets: p.shaderPresets || [],

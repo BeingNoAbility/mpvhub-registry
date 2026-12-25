@@ -72,7 +72,24 @@ jobs:
               for sname, sobj in (spec.get("sources") or {}).items():
                   assert sobj["url"].startswith("https://")
                   assert re_sha.match(sobj["sha256"]), f"Invalid source sha256 in {pid}.{sname}"
-          print(f"OK: verified {len(pkgs)} locked community packages align with manifests")
+              for lf in spec.get("local_files", []):
+                  src = lf["src"]
+                  assert src.startswith("licenses/") and ".." not in src.split("/"), f"local_files src must be under licenses/: {pid} -> {src}"
+                  assert os.path.isfile(src), f"local_files src missing on disk: {pid} -> {src}"
+              # Anti-regression compliance gate: EVERY locked community package must bundle a top-level LICENSE file.
+              dests = set()
+              for item in spec.get("files", []) + spec.get("extra_files", []) + spec.get("extract", []) + spec.get("local_files", []):
+                  if "dest" in item:
+                      dests.add(item["dest"])
+              for dst in (spec.get("map_files") or {}).values():
+                  dests.add(dst)
+              has_license = (
+                  "LICENSE" in dests
+                  or bool(spec.get("license_from_header"))
+                  or (spec.get("kind") == "uosc-cross-ziggy" and "license" in (spec.get("sources") or {}))
+              )
+              assert has_license, f"Locked community package {pid} must bundle a top-level LICENSE file!"
+          print(f"OK: verified {len(pkgs)} locked community packages align with manifests and bundle LICENSE")
           PY
 
       - name: Check schema parity with canonical BeingNoAbility/mpvhub

@@ -1,0 +1,4175 @@
+{
+  "formatVersion": 1,
+  "serial": 23,
+  "generatedAt": 1798257337,
+  "signature": {
+    "serial": 23,
+    "generatedAt": 1798257337,
+    "expiresAt": 1806033337,
+    "keyIds": [
+      "official-2026"
+    ]
+  },
+  "packages": [
+    {
+      "schemaVersion": 1,
+      "id": "bjin/ravu",
+      "name": "RAVU Lite",
+      "summary": "Rapid and accurate video upscaling shaders",
+      "l10n": {
+        "zh-CN": {
+          "name": "RAVU 轻量超分",
+          "summary": "低功耗中端核显友好的实时超分着色器"
+        }
+      },
+      "category": "shader",
+      "version": "1.0.0",
+      "homepage": "https://github.com/bjin/mpv-prescalers",
+      "license": "LGPL-3.0",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/bjin-ravu-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/bjin-ravu-1.0.0-any.tar.gz",
+          "sha256": "8e302e94cfcf397210d1570d4a8fe69e5c7759671ac8521f77a3b1591d668bb5",
+          "size": 239564,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/ravu/ravu-lite-ar-r4.hook",
+          "stage": "luma-upscale",
+          "order": 20
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/bjin/mpv-prescalers",
+        "sourceCommit": "b3f0a59d68f33b7162051ea5970a5169558f0ea2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "bloc97/anime4k",
+      "name": "Anime4K v4",
+      "summary": "High-quality real-time anime upscaling GLSL shaders with multi-mode presets",
+      "l10n": {
+        "zh-CN": {
+          "name": "Anime4K 动漫实时超分着色器",
+          "summary": "支持 Mode A / B / C 多档预设切换的 1080p 番剧实时 4K 线条锐化与去模糊着色器"
+        }
+      },
+      "category": "shader",
+      "version": "4.0.1",
+      "homepage": "https://github.com/bloc97/Anime4K",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/bloc97-anime4k-4.0.1-any.tar.gz",
+          "mirrorPath": "blobs/bloc97-anime4k-4.0.1-any.tar.gz",
+          "sha256": "08b1397ead578264bfb99f4536f60d22ed7edfadbaaaa2969f28505b0eec8210",
+          "size": 721243,
+          "format": "tar.gz"
+        }
+      ],
+      "shaderPresets": [
+        {
+          "id": "mode-a",
+          "label": "Mode A (Restore + Upscale)",
+          "l10n": {
+            "zh-CN": {
+              "label": "模式 A（新番修复 + 超分）"
+            }
+          },
+          "default": true,
+          "when": {
+            "maxHeight": 1080
+          },
+          "shaders": [
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Clamp_Highlights.glsl",
+              "stage": "pre-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Restore_CNN_M.glsl",
+              "stage": "pre-scale",
+              "order": 20
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_CNN_x2_M.glsl",
+              "stage": "luma-upscale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x2.glsl",
+              "stage": "post-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x4.glsl",
+              "stage": "post-scale",
+              "order": 20
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_CNN_x2_S.glsl",
+              "stage": "post-scale",
+              "order": 30
+            }
+          ]
+        },
+        {
+          "id": "mode-b",
+          "label": "Mode B (720p Soft Restore)",
+          "l10n": {
+            "zh-CN": {
+              "label": "模式 B（720p 柔和修复）"
+            }
+          },
+          "when": {
+            "maxHeight": 1080
+          },
+          "shaders": [
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Clamp_Highlights.glsl",
+              "stage": "pre-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Restore_CNN_Soft_M.glsl",
+              "stage": "pre-scale",
+              "order": 20
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_CNN_x2_M.glsl",
+              "stage": "luma-upscale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x2.glsl",
+              "stage": "post-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x4.glsl",
+              "stage": "post-scale",
+              "order": 20
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_CNN_x2_S.glsl",
+              "stage": "post-scale",
+              "order": 30
+            }
+          ]
+        },
+        {
+          "id": "mode-c",
+          "label": "Mode C (Clean Upscale Only)",
+          "l10n": {
+            "zh-CN": {
+              "label": "模式 C（纯净高码率仅超分）"
+            }
+          },
+          "when": {
+            "maxHeight": 1080
+          },
+          "shaders": [
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Clamp_Highlights.glsl",
+              "stage": "pre-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_Denoise_CNN_x2_M.glsl",
+              "stage": "luma-upscale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x2.glsl",
+              "stage": "post-scale",
+              "order": 10
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_AutoDownscalePre_x4.glsl",
+              "stage": "post-scale",
+              "order": 20
+            },
+            {
+              "path": "~~/shaders/anime4k/Anime4K_Upscale_CNN_x2_S.glsl",
+              "stage": "post-scale",
+              "order": 30
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/bloc97/Anime4K",
+        "sourceCommit": "4029bf701ecaa15f163cdc49cffe5501c1acf410",
+        "sourceTag": "v4.0.1",
+        "builtBy": "upstream-release"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "christoph-heinrich/quality-menu",
+      "name": "quality-menu",
+      "summary": "Switch yt-dlp video/audio formats on the fly",
+      "l10n": {
+        "zh-CN": {
+          "name": "在线流画质切换菜单",
+          "summary": "播放网络流时一键切换清晰度与音轨"
+        }
+      },
+      "category": "script",
+      "version": "4.2.1",
+      "homepage": "https://github.com/christoph-heinrich/mpv-quality-menu",
+      "license": "GPL-2.0",
+      "systemDeps": [
+        "yt-dlp"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/christoph-heinrich-quality-menu-4.2.1-any.tar.gz",
+          "mirrorPath": "blobs/christoph-heinrich-quality-menu-4.2.1-any.tar.gz",
+          "sha256": "ca0e171eeb9562663db107f8e1e6983713b05a4d011c4fc7f723ee3de47da907",
+          "size": 17383,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "quality-menu",
+      "provenance": {
+        "sourceRepo": "https://github.com/christoph-heinrich/mpv-quality-menu",
+        "sourceCommit": "5a50f1ee938121330e29e2b032c1b85995fc4043",
+        "sourceTag": "v4.2.1",
+        "builtBy": "upstream-release"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "cogentredtester/file-browser",
+      "name": "file-browser",
+      "summary": "Browse local & remote directories inside mpv",
+      "l10n": {
+        "zh-CN": {
+          "name": "多协议文件浏览器",
+          "summary": "在 mpv 内浏览本地与 FTP/WebDAV 目录"
+        }
+      },
+      "category": "script",
+      "version": "1.5.0",
+      "homepage": "https://github.com/CogentRedTester/mpv-file-browser",
+      "license": "MIT",
+      "provides": [
+        "slot:media-browser"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/cogentredtester-file-browser-1.5.0-any.tar.gz",
+          "mirrorPath": "blobs/cogentredtester-file-browser-1.5.0-any.tar.gz",
+          "sha256": "8966a95ccdf41ebdec0f354eb660fe6614c9f21fdc75e0ee1bd374b0fbb92f8f",
+          "size": 52667,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "file_browser",
+      "provenance": {
+        "sourceRepo": "https://github.com/CogentRedTester/mpv-scroll-list",
+        "sourceCommit": "b8a3498b35fbb1d1d08aff98079acdb0da672277",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "dynamic-code",
+        "fs-write",
+        "network",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/file_browser/addons/apache-browser.lua",
+          "line": 52,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/file_browser/addons/apache-browser.lua",
+          "line": 66,
+          "rule": "network-cli",
+          "capability": "network",
+          "snippet": "local test = execute({\"curl\", \"-k\", \"-l\", \"-I\", directory})"
+        },
+        {
+          "file": "scripts/file_browser/addons/apache-browser.lua",
+          "line": 71,
+          "rule": "network-cli",
+          "capability": "network",
+          "snippet": "local html = execute({\"curl\", \"-k\", \"-l\", directory})"
+        },
+        {
+          "file": "scripts/file_browser/addons/favourites.lua",
+          "line": 11,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "local file = io.open(save_path, \"a+\")"
+        },
+        {
+          "file": "scripts/file_browser/addons/favourites.lua",
+          "line": 140,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "local file = io.open(save_path, \"w+\")"
+        },
+        {
+          "file": "scripts/file_browser/addons/ftp-browser.lua",
+          "line": 30,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/file_browser/addons/ftp-browser.lua",
+          "line": 59,
+          "rule": "network-cli",
+          "capability": "network",
+          "snippet": "local res = execute({\"curl\", \"-k\", \"-g\", \"--retry\", \"4\", urlEncode(directory)})"
+        },
+        {
+          "file": "scripts/file_browser/addons/ftp-browser.lua",
+          "line": 61,
+          "rule": "network-cli",
+          "capability": "network",
+          "snippet": "local entries = execute({\"curl\", \"-k\", \"-g\", \"-l\", \"--retry\", \"4\", urlEncode(directory)})"
+        },
+        {
+          "file": "scripts/file_browser/addons/powershell.lua",
+          "line": 41,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/file_browser/modules/addons/last-opened-directory.lua",
+          "line": 21,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "local file = io.open(state_file, 'w+')"
+        },
+        {
+          "file": "scripts/file_browser/modules/addons/ls.lua",
+          "line": 28,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/file_browser/modules/addons/windir.lua",
+          "line": 153,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/file_browser/modules/addons/winroot.lua",
+          "line": 22,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/file_browser/modules/addons.lua",
+          "line": 89,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "chunk, err = _G.loadfile(path)"
+        },
+        {
+          "file": "scripts/file_browser/modules/addons.lua",
+          "line": 93,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "chunk, err = _G.loadfile(path, \"bt\", addon_environment) ---@diagnostic disable-line redundant-pa..."
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 71,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "local function loadfile(file, opts, mpv_opts)"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 182,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "loadfile(fb_utils.get_full_path(item, directory), load_opts, item.mpv_options)"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 206,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "loadfile(directory, load_opts)"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 221,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "loadfile(path, load_opts, item.mpv_options)"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 265,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "loadfile(path, opts)"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 277,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "else loadfile( p, opts, item.mpv_options) end"
+        },
+        {
+          "file": "scripts/file_browser/modules/playlist.lua",
+          "line": 302,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "else loadfile(path, opts, item.mpv_options) end"
+        },
+        {
+          "file": "scripts/file_browser/modules/utils.lua",
+          "line": 517,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "chunk, err = loadstring(str, chunkname)  ---@diagnostic disable-line deprecated"
+        },
+        {
+          "file": "scripts/file_browser/modules/utils.lua",
+          "line": 520,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "chunk, err = load(str, chunkname, 't', env) ---@diagnostic disable-line redundant-parameter"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "eisa01/smart-copy-paste",
+      "name": "SmartCopyPaste",
+      "summary": "Paste URLs/paths directly into mpv",
+      "l10n": {
+        "zh-CN": {
+          "name": "剪贴板粘贴即播",
+          "summary": "Ctrl+V 直接把剪贴板链接或路径丢进播放器"
+        }
+      },
+      "category": "script",
+      "version": "2.3.0",
+      "homepage": "https://github.com/Eisa01/mpv-scripts",
+      "license": "BSD-2-Clause",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/eisa01-smart-copy-paste-2.3.0-any.tar.gz",
+          "mirrorPath": "blobs/eisa01-smart-copy-paste-2.3.0-any.tar.gz",
+          "sha256": "a18b9a129c910d3262320190e1ef2c09f8b7a58a56bffcdaacdd7b26777dbc08",
+          "size": 9107,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/Eisa01/mpv-scripts",
+        "sourceCommit": "b9e63743a858766c9cc7a801d77313b0cecdb049",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/SmartCopyPaste.lua",
+          "line": 234,
+          "rule": "io.popen",
+          "capability": "subprocess",
+          "snippet": "local f = assert(io.popen(cmd, 'r'))"
+        },
+        {
+          "file": "scripts/SmartCopyPaste.lua",
+          "line": 327,
+          "rule": "io.popen",
+          "capability": "subprocess",
+          "snippet": "pipe = io.popen(o.linux_copy, 'w')"
+        },
+        {
+          "file": "scripts/SmartCopyPaste.lua",
+          "line": 343,
+          "rule": "io.popen",
+          "capability": "subprocess",
+          "snippet": "pipe = io.popen(o.windows_copy,'w')"
+        },
+        {
+          "file": "scripts/SmartCopyPaste.lua",
+          "line": 348,
+          "rule": "io.popen",
+          "capability": "subprocess",
+          "snippet": "pipe = io.popen(o.mac_copy,'w')"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "igv/adaptive-sharpen",
+      "name": "Adaptive Sharpen",
+      "summary": "Edge-aware curve-guided sharpening",
+      "l10n": {
+        "zh-CN": {
+          "name": "自适应锐化着色器",
+          "summary": "不产生白边振铃的温和边缘自适应锐化"
+        }
+      },
+      "category": "shader",
+      "version": "1.0.0",
+      "homepage": "https://gist.github.com/igv",
+      "license": "BSD-2-Clause",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/igv-adaptive-sharpen-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/igv-adaptive-sharpen-1.0.0-any.tar.gz",
+          "sha256": "dbfeefc7f3b57b38556e812dc9bc32e82480a2ab2e011eafba61d847dd885e40",
+          "size": 3863,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/adaptive-sharpen.glsl",
+          "stage": "sharpen",
+          "order": 20
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://gist.github.com/igv/8a77e4eb8276753b54bb94c1c50c317e",
+        "sourceCommit": "f496fcc10f7e9602ff9fd12f6ab4930ffb3ac470",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "igv/fsrcnnx",
+      "name": "FSRCNNX",
+      "summary": "Neural network luma upscaler shader",
+      "l10n": {
+        "zh-CN": {
+          "name": "FSRCNNX 神经网络升频",
+          "summary": "高还原度轻量级 CNN 亮度升频着色器"
+        }
+      },
+      "category": "shader",
+      "version": "1.1.0",
+      "homepage": "https://github.com/igv/FSRCNN-TensorFlow",
+      "license": "LGPL-3.0-or-later",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/igv-fsrcnnx-1.1.0-any.tar.gz",
+          "mirrorPath": "blobs/igv-fsrcnnx-1.1.0-any.tar.gz",
+          "sha256": "955e8d17173a220863d44dd1621523e89e345bb70d9e2f22ae303ad574b1c229",
+          "size": 42859,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/FSRCNNX_x2_8-0-4-1.glsl",
+          "stage": "luma-upscale",
+          "order": 10
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/igv/FSRCNN-TensorFlow",
+        "sourceCommit": "1aa11ab0e1fc12741fdb84cef31da5619a478670",
+        "sourceTag": "1.1",
+        "builtBy": "upstream-release"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "igv/krigbilateral",
+      "name": "KrigBilateral",
+      "summary": "High-accuracy chroma upscaling shader",
+      "l10n": {
+        "zh-CN": {
+          "name": "KrigBilateral 色度升频",
+          "summary": "消除 4:2:0 红蓝边缘锯齿的高精度色度着色器"
+        }
+      },
+      "category": "shader",
+      "version": "1.0.0",
+      "homepage": "https://gist.github.com/igv",
+      "license": "LGPL-3.0-or-later",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/igv-krigbilateral-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/igv-krigbilateral-1.0.0-any.tar.gz",
+          "sha256": "ae365663b93c7153dbc44ec5b91d77028c23926aad78a87a12102ce5815283fc",
+          "size": 16950,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/KrigBilateral.glsl",
+          "stage": "chroma-upscale",
+          "order": 10
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://gist.github.com/igv/a015fc885d5c22e6891820ad89555637",
+        "sourceCommit": "d7f39734d6aff4c0989f32a4530b1b010e64bda3",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "igv/ssimsuperres",
+      "name": "SSimSuperRes",
+      "summary": "Structure-preserving super resolution down/upscaler",
+      "l10n": {
+        "zh-CN": {
+          "name": "SSimSuperRes 锐度保真升频",
+          "summary": "自然无油画感的电影级结构保真超分"
+        }
+      },
+      "category": "shader",
+      "version": "1.0.0",
+      "homepage": "https://gist.github.com/igv",
+      "license": "LGPL-3.0-or-later",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/igv-ssimsuperres-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/igv-ssimsuperres-1.0.0-any.tar.gz",
+          "sha256": "bfe40056f303e0b6eb089e48ade4cc7fa1d2c714197b6d4d03b1ecd6edd29094",
+          "size": 15860,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/SSimSuperRes.glsl",
+          "stage": "post-scale",
+          "order": 20
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://gist.github.com/igv/2364ffa6e81540f29cb7ab4c9bc05b6b",
+        "sourceCommit": "a8feaac97835c211fa3ebcabf90db149a254187b",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "jonniek/playlistmanager",
+      "name": "playlistmanager",
+      "summary": "Interactive playlist editor & sort",
+      "l10n": {
+        "zh-CN": {
+          "name": "可视化播放列表管理",
+          "summary": "键盘排序、筛选、保存播放列表"
+        }
+      },
+      "category": "script",
+      "version": "1.3.0",
+      "homepage": "https://github.com/jonniek/mpv-playlistmanager",
+      "license": "Unlicense",
+      "provides": [
+        "slot:playlist"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/jonniek-playlistmanager-1.3.0-any.tar.gz",
+          "mirrorPath": "blobs/jonniek-playlistmanager-1.3.0-any.tar.gz",
+          "sha256": "ac587568153a5acea883b0a1237839729a04666990261db6b533aa84237d80a6",
+          "size": 16663,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "playlistmanager",
+      "provenance": {
+        "sourceRepo": "https://github.com/jonniek/mpv-playlistmanager",
+        "sourceCommit": "2eb09e1e7a2f66549145b728d570fda83703ed86",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "dynamic-code",
+        "fs-write",
+        "native-binary",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/playlistmanager.lua",
+          "line": 373,
+          "rule": "ffi.load",
+          "capability": "native-binary",
+          "snippet": "local shlwapi = ffi.load(\"shlwapi.dll\")"
+        },
+        {
+          "file": "scripts/playlistmanager.lua",
+          "line": 373,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "local shlwapi = ffi.load(\"shlwapi.dll\")"
+        },
+        {
+          "file": "scripts/playlistmanager.lua",
+          "line": 1377,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "local file, err = io.open(savepath, \"w\")"
+        },
+        {
+          "file": "scripts/playlistmanager.lua",
+          "line": 1713,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/playlistmanager.lua",
+          "line": 1755,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "lxgw/wenkai-lite",
+      "name": "LXGW WenKai Lite",
+      "summary": "Elegant open-source Chinese & English subtitle font (SIL OFL-1.1) installed directly to mpv fonts/",
+      "l10n": {
+        "zh-CN": {
+          "name": "霞鹜文楷精简版字幕字体",
+          "summary": "温润耐看的中英开源字幕字体（SIL OFL-1.1），装入 mpv fonts/ 后可在「播放与画质」中选用"
+        }
+      },
+      "category": "font",
+      "version": "1.530.0",
+      "homepage": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "license": "OFL-1.1",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/lxgw-wenkai-lite-1.530.0-any.tar.gz",
+          "sha256": "ab29488962909c6bcee1346f94ed2653ac9bd6b915990c27ce14502e5e497fcb",
+          "size": 8185167,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/lxgw/LxgwWenKai-Lite",
+        "sourceCommit": "b712c83d98acf977bacfb7fb010207802808bda9",
+        "sourceTag": "v1.530",
+        "builtBy": "upstream-release"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpv-org/autoload",
+      "name": "autoload",
+      "summary": "Auto-populate playlist with sibling directory media",
+      "l10n": {
+        "zh-CN": {
+          "name": "同目录自动连播",
+          "summary": "打开单集自动加载同文件夹后续剧集连播"
+        }
+      },
+      "category": "script",
+      "version": "1.0.0",
+      "homepage": "https://github.com/mpv-player/mpv",
+      "license": "LGPL-2.1-or-later",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/mpv-org-autoload-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/mpv-org-autoload-1.0.0-any.tar.gz",
+          "sha256": "adb43a97aa1b2f2232ae553687a74ab81ec751dcb231323977a24b728a8d33b5",
+          "size": 14541,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "autoload",
+      "provenance": {
+        "sourceRepo": "https://github.com/mpv-player/mpv",
+        "sourceCommit": "af4a2cd74959d5f734f3d772dae7362c661cf740",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/auto-crop",
+      "name": "Auto Black-Bar Crop",
+      "summary": "One-key black bar detection and cropping for ultrawide screens, with instant lossless restore",
+      "l10n": {
+        "zh-CN": {
+          "name": "超宽屏自动去黑边",
+          "summary": "一键识别并裁掉影片自带的上下或左右黑边，适配带鱼屏与超宽屏，再按一次无损还原"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/auto-crop",
+      "license": "MIT",
+      "provides": [
+        "slot:mpvhub.auto-crop"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-auto-crop-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-auto-crop-registry-v1.2.2-any.tar.gz",
+          "sha256": "9dc3d79069bd50d6ebd7a0995cdda17f348551dcc2c60e8061f49c5fd1649346",
+          "size": 8231,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+c",
+          "command": "script-message mpvhub-auto-crop-toggle",
+          "comment": "! Video > Auto Crop Black Bars",
+          "l10n": {
+            "zh-CN": {
+              "comment": "自动检测并去除画面黑边"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+c",
+          "command": "script-message mpvhub-auto-crop-reset",
+          "comment": "! Video > Reset Video Crop",
+          "l10n": {
+            "zh-CN": {
+              "comment": "还原原始无损画面"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "auto_crop",
+      "optionsSchema": [
+        {
+          "key": "auto_detect",
+          "label": "Auto Detect on Playback Start",
+          "description": "Automatically scan for black bars shortly after opening a new video",
+          "type": "bool",
+          "default": "no",
+          "l10n": {
+            "zh-CN": {
+              "label": "开播自动检测黑边",
+              "description": "打开新影片后自动短时扫描并去除画面四周黑边"
+            }
+          }
+        },
+        {
+          "key": "detect_seconds",
+          "label": "Scan Duration",
+          "description": "How long to sample frames before locking the crop area (filter is removed immediately after)",
+          "type": "range",
+          "default": "1.5",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.5,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "黑边扫描时长",
+              "description": "采样几秒画面以确认黑边边界，扫描结束会自动清理滤镜不占性能"
+            }
+          }
+        },
+        {
+          "key": "detect_delay_sec",
+          "label": "Auto-Detect Start Delay",
+          "description": "Wait briefly after playback starts so dark title cards do not confuse detection",
+          "type": "range",
+          "default": "1.0",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "开播延迟扫描时间",
+              "description": "开播后稍等片刻再检测，避免片头黑屏干扰判断"
+            }
+          }
+        },
+        {
+          "key": "black_limit",
+          "label": "Black Threshold",
+          "description": "Brightness ceiling treated as black bars (higher values catch gray letterbox bars, lower values protect dark scenes)",
+          "type": "range",
+          "default": "24",
+          "min": 8,
+          "max": 48,
+          "step": 2,
+          "l10n": {
+            "zh-CN": {
+              "label": "黑边判定阈值",
+              "description": "低于该亮度的区域视为黑边；调高可识别偏灰黑边，调低可防止误裁暗场画面"
+            }
+          }
+        },
+        {
+          "key": "round_pixels",
+          "label": "Pixel Alignment",
+          "description": "Round cropped width and height to multiples of this pixel step",
+          "type": "select",
+          "default": "2",
+          "options": [
+            {
+              "value": "2",
+              "label": "2 px (Standard)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "2 px（标准对齐）"
+                }
+              }
+            },
+            {
+              "value": "4",
+              "label": "4 px",
+              "l10n": {
+                "zh-CN": {
+                  "label": "4 px"
+                }
+              }
+            },
+            {
+              "value": "8",
+              "label": "8 px",
+              "l10n": {
+                "zh-CN": {
+                  "label": "8 px"
+                }
+              }
+            },
+            {
+              "value": "16",
+              "label": "16 px (Macroblock)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "16 px（宏块对齐）"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "裁切像素对齐",
+              "description": "裁切后的宽高按所选像素倍数取整，保证画面比例稳定"
+            }
+          }
+        },
+        {
+          "key": "min_crop_percent",
+          "label": "Minimum Bar Size",
+          "description": "Ignore tiny borders smaller than this percentage of frame width or height",
+          "type": "range",
+          "default": "2",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "unit": "%",
+          "l10n": {
+            "zh-CN": {
+              "label": "最小黑边触发比例",
+              "description": "黑边占比小于该百分比时忽略，避免微弱噪边触发裁切"
+            }
+          }
+        },
+        {
+          "key": "max_crop_percent",
+          "label": "Maximum Safe Crop",
+          "description": "Refuse crops removing more than this percentage of the picture to protect dark scenes",
+          "type": "range",
+          "default": "40",
+          "min": 15,
+          "max": 55,
+          "step": 5,
+          "unit": "%",
+          "l10n": {
+            "zh-CN": {
+              "label": "最大安全裁切比例",
+              "description": "超过该比例时自动放弃裁切，防止全黑或极暗镜头被误裁"
+            }
+          }
+        },
+        {
+          "key": "reset_on_file_change",
+          "label": "Reset When Switching Videos",
+          "description": "Automatically restore uncropped framing when loading the next file",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "切换片源自动还原",
+              "description": "播放下一部影片时自动清除上一部的裁切设置"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#64B5F6",
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/bookmarks",
+      "name": "Bookmarks & A-B Loop",
+      "summary": "Save favorite moments, jump between timestamps, and loop A-B clips from mpv or your phone",
+      "l10n": {
+        "zh-CN": {
+          "name": "时间书签与片段循环",
+          "summary": "一键收藏精彩画面时间点、随时回跳，并支持手机与快捷键设置 A-B 片段循环"
+        }
+      },
+      "category": "extension",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/bookmarks",
+      "license": "MIT",
+      "provides": [
+        "slot:mpvhub.bookmarks"
+      ],
+      "artifacts": [
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-darwin-amd64.tar.gz",
+          "sha256": "79ede23c4ed5c547370cbb4cbb5afeaad58098ec0498366054f6942dafd9b19f",
+          "size": 2403500,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-darwin-arm64.tar.gz",
+          "sha256": "492e78bcddbd7f7f7a6774b5f7ef4b1b0f2802b4ddce0b10393147e642716bc8",
+          "size": 2261945,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-linux-amd64.tar.gz",
+          "sha256": "d89772798f0ed9ae328af7ece67045f67fc9eab40d248987397f4edc38481746",
+          "size": 2364873,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-linux-arm64.tar.gz",
+          "sha256": "398c6a14097b71023e1d2a6f6b94596712f17f0b723aa432c01658dfc7eb4a8f",
+          "size": 2180007,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-windows-amd64.tar.gz",
+          "sha256": "a07d5d666cd7f03623d9c52fa2abc5b127bdcce216a7afe6a5abefac4e437d53",
+          "size": 2430530,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks.exe"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-bookmarks-registry-v1.2.2-windows-arm64.tar.gz",
+          "sha256": "ff1c426cbc235abbdd8e9fd931ea4a9359645233c32f17ae32d931684457fabb",
+          "size": 2210417,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/mpvhub_bookmarks/mpvhub-bookmarks.exe"
+          ]
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+b",
+          "command": "script-message mpvhub-bookmarks-add",
+          "comment": "! Bookmarks > Add Bookmark",
+          "l10n": {
+            "zh-CN": {
+              "comment": "添加当前时间点书签"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+b",
+          "command": "script-message mpvhub-bookmarks-prev",
+          "comment": "! Bookmarks > Jump Previous Bookmark",
+          "l10n": {
+            "zh-CN": {
+              "comment": "跳转到上一个书签"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "mpvhub_bookmarks",
+      "extension": {
+        "protocol": "ext-v1",
+        "configFile": "script-opts/mpvhub_bookmarks.json",
+        "configMode": "0600"
+      },
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "native-binary",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/mpvhub_bookmarks/main.lua",
+          "line": 72,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/mpvhub_bookmarks/main.lua",
+          "line": 128,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\", args = args, playback_only = false,"
+        },
+        {
+          "file": "scripts/mpvhub_bookmarks/mpvhub-bookmarks",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        },
+        {
+          "file": "scripts/mpvhub_bookmarks/mpvhub-bookmarks.exe",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/chapter-skip",
+      "name": "Chapter Auto-Skip",
+      "summary": "Automatically skip anime openings, endings, and sponsor chapters with one-key undo",
+      "l10n": {
+        "zh-CN": {
+          "name": "片头片尾自动跳过",
+          "summary": "自动识别并跳过 MKV 剧集的片头、片尾与预告章节，支持一键撤销回到原位置"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/chapter-skip",
+      "license": "MIT",
+      "provides": [
+        "slot:mpvhub.chapter-skip"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-chapter-skip-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-chapter-skip-registry-v1.2.2-any.tar.gz",
+          "sha256": "66e1fca6e392137d419c5cfe0850df94d8a711d2cb1b6564643748549da0d00c",
+          "size": 6233,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+k",
+          "command": "script-message mpvhub-chapter-skip-toggle",
+          "comment": "Toggle chapter auto-skip",
+          "l10n": {
+            "zh-CN": {
+              "comment": "开启或关闭章节自动跳过"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+k",
+          "command": "script-message mpvhub-chapter-skip-now",
+          "comment": "Skip current chapter now",
+          "l10n": {
+            "zh-CN": {
+              "comment": "立即跳过当前章节"
+            }
+          }
+        },
+        {
+          "key": "Alt+u",
+          "command": "script-message mpvhub-chapter-skip-undo",
+          "comment": "Undo last chapter skip",
+          "l10n": {
+            "zh-CN": {
+              "comment": "撤销上次章节跳过"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "chapter_skip",
+      "optionsSchema": [
+        {
+          "key": "enabled",
+          "label": "Enable Auto-Skip",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "启用章节自动跳过"
+            }
+          }
+        },
+        {
+          "key": "skip_mode",
+          "label": "Skip Behavior",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto Skip",
+              "l10n": {
+                "zh-CN": {
+                  "label": "自动跳过"
+                }
+              }
+            },
+            {
+              "value": "notify",
+              "label": "Notify Only",
+              "l10n": {
+                "zh-CN": {
+                  "label": "仅 OSD 提示"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "触发行为模式"
+            }
+          }
+        },
+        {
+          "key": "max_duration_sec",
+          "label": "Max Chapter Duration",
+          "description": "Chapters longer than this limit will not be auto-skipped",
+          "type": "range",
+          "default": "240",
+          "min": 30,
+          "max": 600,
+          "step": 10,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "单章节最长跳过阈值",
+              "description": "超过该秒数的章节不会被误跳过"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#FFB74D",
+          "l10n": {
+            "zh-CN": {
+              "label": "OSD 提示高亮色"
+            }
+          }
+        },
+        {
+          "key": "custom_patterns",
+          "label": "Chapter Regex Patterns",
+          "description": "Comma-separated Lua patterns (case-insensitive)",
+          "type": "string",
+          "default": "opening,^op$,^op%s,^ed$,^ed%s,ending,credits,sponsor,preview,recap",
+          "l10n": {
+            "zh-CN": {
+              "label": "章节匹配正则列表",
+              "description": "英文逗号分隔的 Lua 匹配表达式（不区分大小写）"
+            }
+          }
+        },
+        {
+          "key": "sync_api_token",
+          "label": "Optional Rule Sync API Token",
+          "description": "Stored with 0600 permissions; write-only protected even offline or after --local install",
+          "type": "secret",
+          "l10n": {
+            "zh-CN": {
+              "label": "可选云端规则同步密钥",
+              "description": "强制 0600 落盘且写只保护（离线或 --local 安装依然受保护）"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/file-remote",
+      "name": "Remote Media Browser",
+      "summary": "Browse local folders and switch or queue videos right from your phone on the same Wi-Fi",
+      "l10n": {
+        "zh-CN": {
+          "name": "手机远程选片",
+          "summary": "躺在沙发上用手机浏览电脑里的本地影视文件夹，一键切集或加入播放列表"
+        }
+      },
+      "category": "extension",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/file-remote",
+      "license": "MIT",
+      "provides": [
+        "slot:media-browser"
+      ],
+      "systemDeps": [
+        "python3"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-file-remote-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-file-remote-registry-v1.2.2-any.tar.gz",
+          "sha256": "2798183d304d34e88996af9d4009b29336017aaf03ab3a678acf4243df29318d",
+          "size": 14592,
+          "format": "tar.gz"
+        }
+      ],
+      "osOverrides": {
+        "windows": {
+          "systemDeps": [
+            "python"
+          ]
+        }
+      },
+      "scriptOptsName": "mpvhub_file_remote",
+      "extension": {
+        "protocol": "ext-v1",
+        "configFile": "script-opts/mpvhub_file_remote.conf",
+        "configMode": "0644"
+      },
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "fs-write",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/mpvhub_file_remote/file_remote_server.py",
+          "line": 606,
+          "rule": "py.fs-write",
+          "capability": "fs-write",
+          "snippet": "os.replace(tmp, ready_file)"
+        },
+        {
+          "file": "scripts/mpvhub_file_remote/main.lua",
+          "line": 78,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/mpvhub_file_remote/main.lua",
+          "line": 164,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/hold-speed",
+      "name": "Hold to Fast-Forward",
+      "summary": "Press and hold a key for instant 2x–3x playback speed, and release to snap right back",
+      "l10n": {
+        "zh-CN": {
+          "name": "长按倍速播放",
+          "summary": "长按快捷键临时开启 2x/3x 倍速快进，松手瞬间恢复原倍速，追剧刷片更顺手"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/hold-speed",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-hold-speed-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-hold-speed-registry-v1.2.2-any.tar.gz",
+          "sha256": "ad5e543e9a72b6df22eb8dd8e96ee47589871244b26c76310459261a3fd2b4db",
+          "size": 6383,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+RIGHT",
+          "command": "script-binding hold_speed/hold",
+          "comment": "Hold for temporary fast-forward",
+          "mode": "hold",
+          "l10n": {
+            "zh-CN": {
+              "comment": "长按临时倍速快进"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+RIGHT",
+          "command": "script-message mpvhub-hold-speed-cycle",
+          "comment": "Cycle hold-speed multiplier",
+          "l10n": {
+            "zh-CN": {
+              "comment": "循环切换长按倍速倍率"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "hold_speed",
+      "optionsSchema": [
+        {
+          "key": "hold_speed",
+          "label": "Hold Playback Speed",
+          "description": "Temporary playback speed while holding the trigger key",
+          "type": "range",
+          "default": "2.0",
+          "min": 1.25,
+          "max": 4,
+          "step": 0.25,
+          "unit": "x",
+          "l10n": {
+            "zh-CN": {
+              "label": "长按倍速倍率",
+              "description": "按住快捷键时临时切换到的播放倍速"
+            }
+          }
+        },
+        {
+          "key": "cycle_speeds",
+          "label": "Quick Cycle Speeds",
+          "description": "Comma-separated playback speeds cycled when pressing the cycle shortcut",
+          "placeholder": "e.g. 1.5,2.0,2.5,3.0",
+          "type": "string",
+          "default": "1.5,2.0,2.5,3.0",
+          "l10n": {
+            "zh-CN": {
+              "label": "循环倍速档位",
+              "description": "按切换快捷键时依次循环的倍速列表，用英文逗号分隔（范围 1.25–4.0）",
+              "placeholder": "例如 1.5,2.0,2.5,3.0"
+            }
+          }
+        },
+        {
+          "key": "hold_threshold_ms",
+          "label": "Long-Press Threshold",
+          "description": "Hold duration before fast-forward activates; set to 0 for immediate activation",
+          "type": "range",
+          "default": "180",
+          "min": 0,
+          "max": 600,
+          "step": 20,
+          "unit": "ms",
+          "l10n": {
+            "zh-CN": {
+              "label": "长按判定阈值",
+              "description": "按住超过该毫秒数后触发倍速，设为 0 则按下立即生效"
+            }
+          }
+        },
+        {
+          "key": "short_press_action",
+          "label": "Short-Press Action",
+          "description": "Action to run when the key is tapped and released before the hold threshold",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Do Nothing",
+              "l10n": {
+                "zh-CN": {
+                  "label": "无动作"
+                }
+              }
+            },
+            {
+              "value": "seek_forward",
+              "label": "Seek Forward 5s",
+              "l10n": {
+                "zh-CN": {
+                  "label": "快进 5 秒"
+                }
+              }
+            },
+            {
+              "value": "toggle_pause",
+              "label": "Play / Pause",
+              "l10n": {
+                "zh-CN": {
+                  "label": "播放 / 暂停"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "短按回退动作",
+              "description": "按下并快速松开（未达长按阈值）时执行的动作"
+            }
+          }
+        },
+        {
+          "key": "show_osd",
+          "label": "Show OSD Indicator",
+          "description": "Display a colored speed badge while fast-forwarding",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "显示 OSD 倍速提示",
+              "description": "长按快进与切换倍率时在画面显示柔彩提示"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#F59E0B",
+          "l10n": {
+            "zh-CN": {
+              "label": "OSD 提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/night-audio",
+      "name": "Night Audio & Clear Voice",
+      "summary": "Tame sudden loud explosions for late-night viewing or boost dialogue clarity without touching your other audio filters",
+      "l10n": {
+        "zh-CN": {
+          "name": "深夜护耳与人声增强",
+          "summary": "一键切换深夜护耳（柔和压缩防爆炸震耳）与清晰人声（提升对白），采用独立命名滤镜不覆盖你原有的音频滤镜"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/night-audio",
+      "license": "MIT",
+      "provides": [
+        "slot:mpvhub.night-audio"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-night-audio-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-night-audio-registry-v1.2.2-any.tar.gz",
+          "sha256": "6760c71bc1acdab53c167df70efa6a8da1f639147e7b069332e34dc228643154",
+          "size": 6681,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+a",
+          "command": "script-message mpvhub-night-audio-cycle",
+          "comment": "! Audio > Cycle Night Audio / Clear Voice",
+          "l10n": {
+            "zh-CN": {
+              "comment": "循环切换深夜护耳 / 清晰人声 / 原声"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+a",
+          "command": "script-message mpvhub-night-audio-off",
+          "comment": "! Audio > Disable Night Audio",
+          "l10n": {
+            "zh-CN": {
+              "comment": "关闭深夜护耳与人声增强"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "night_audio",
+      "optionsSchema": [
+        {
+          "key": "default_mode",
+          "label": "Default Startup Mode",
+          "description": "Sound profile enabled automatically when playback starts",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off (Original)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "关闭（原声）"
+                }
+              }
+            },
+            {
+              "value": "night",
+              "label": "Night Mode (Tame Loud Peaks)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "深夜护耳（防爆炸震耳）"
+                }
+              }
+            },
+            {
+              "value": "voice",
+              "label": "Clear Voice (Dialogue Boost)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "清晰人声（提升对白）"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "默认启动音效档位",
+              "description": "启动播放器时默认应用的音效模式"
+            }
+          }
+        },
+        {
+          "key": "night_strength",
+          "label": "Night Compression Strength",
+          "description": "How strongly sudden loud sound effects are softened in Night Mode",
+          "type": "select",
+          "default": "medium",
+          "options": [
+            {
+              "value": "gentle",
+              "label": "Gentle",
+              "l10n": {
+                "zh-CN": {
+                  "label": "轻度柔化"
+                }
+              }
+            },
+            {
+              "value": "medium",
+              "label": "Balanced",
+              "l10n": {
+                "zh-CN": {
+                  "label": "均衡护耳"
+                }
+              }
+            },
+            {
+              "value": "strong",
+              "label": "Strong",
+              "l10n": {
+                "zh-CN": {
+                  "label": "强力压限"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "深夜护耳压缩强度",
+              "description": "控制爆炸、打斗等突发巨响的压低幅度，避免半夜吓人"
+            }
+          }
+        },
+        {
+          "key": "voice_boost_db",
+          "label": "Voice Clarity Boost",
+          "description": "Mid-range vocal presence lift applied in Clear Voice mode",
+          "type": "range",
+          "default": "4",
+          "min": 1,
+          "max": 9,
+          "step": 1,
+          "unit": "dB",
+          "l10n": {
+            "zh-CN": {
+              "label": "人声清晰度增益",
+              "description": "清晰人声模式下对对白核心频段的提升幅度"
+            }
+          }
+        },
+        {
+          "key": "remember_across_files",
+          "label": "Keep Mode Across Videos",
+          "description": "Preserve your chosen sound mode when switching to the next episode or movie",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "切换影片保持当前档位",
+              "description": "播放下一集或新影片时保留手动切换好的护耳/人声档位"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#81C784",
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/sharpen-lite",
+      "name": "Sharpen Lite",
+      "summary": "Ultra-lightweight contrast sharpening filter that crisps up soft videos with minimal GPU load",
+      "l10n": {
+        "zh-CN": {
+          "name": "轻度画面锐化",
+          "summary": "极低显卡占用的柔和锐化滤镜，让偏糊的老片和网盘视频线条更清晰自然"
+        }
+      },
+      "category": "shader",
+      "version": "1.0.0",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/sharpen-lite",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-sharpen-lite-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-sharpen-lite-registry-v1.2.2-any.tar.gz",
+          "sha256": "505f48a529478d22fa644c398e640124387dbc065fee207c1459249028303333",
+          "size": 3176,
+          "format": "tar.gz"
+        }
+      ],
+      "shaders": [
+        {
+          "path": "~~/shaders/mpvhub_sharpen_lite.glsl",
+          "stage": "sharpen",
+          "order": 10
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/sleep-timer",
+      "name": "Sleep Timer & Gentle Fade",
+      "summary": "Set a bedtime countdown or stop after the current episode, smoothly fading out volume before pausing",
+      "l10n": {
+        "zh-CN": {
+          "name": "睡前定时与渐弱暂停",
+          "summary": "支持 15/30/45/60 分钟睡前倒计时与播完当前集自动停止，到期前渐弱音量再暂停，取消或续播自动恢复原音量"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/sleep-timer",
+      "license": "MIT",
+      "provides": [
+        "slot:mpvhub.sleep-timer"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-sleep-timer-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-sleep-timer-registry-v1.2.2-any.tar.gz",
+          "sha256": "adec2d1eb0f93a7aad1d9ebfe94b7c17180faafedbe1a88be2f1720262d70700",
+          "size": 8710,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+t",
+          "command": "script-message mpvhub-sleep-timer-cycle",
+          "comment": "! Playback > Sleep Timer (Cycle Presets)",
+          "l10n": {
+            "zh-CN": {
+              "comment": "循环切换睡前定时档位"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+t",
+          "command": "script-message mpvhub-sleep-timer-end-of-file",
+          "comment": "! Playback > Sleep After Current Episode",
+          "l10n": {
+            "zh-CN": {
+              "comment": "播完当前集后自动停止"
+            }
+          }
+        },
+        {
+          "key": "Ctrl+Alt+t",
+          "command": "script-message mpvhub-sleep-timer-cancel",
+          "comment": "! Playback > Cancel Sleep Timer",
+          "l10n": {
+            "zh-CN": {
+              "comment": "取消睡前定时"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "sleep_timer",
+      "optionsSchema": [
+        {
+          "key": "default_minutes",
+          "label": "Default Countdown",
+          "description": "Default sleep timer duration when started directly",
+          "type": "range",
+          "default": "30",
+          "min": 5,
+          "max": 180,
+          "step": 5,
+          "unit": "min",
+          "l10n": {
+            "zh-CN": {
+              "label": "默认倒计时时长",
+              "description": "直接开启睡前定时时的默认分钟数"
+            }
+          }
+        },
+        {
+          "key": "presets_minutes",
+          "label": "Quick Cycle Presets (Minutes)",
+          "description": "Comma-separated minute steps cycled when pressing the sleep timer shortcut",
+          "placeholder": "e.g. 15,30,45,60",
+          "type": "string",
+          "default": "15,30,45,60",
+          "l10n": {
+            "zh-CN": {
+              "label": "快捷循环档位（分钟）",
+              "description": "按快捷键依次切换的倒计时分钟列表，用英文逗号分隔",
+              "placeholder": "例如 15,30,45,60"
+            }
+          }
+        },
+        {
+          "key": "fade_seconds",
+          "label": "Volume Fade-Out Duration",
+          "description": "Gently lower volume over the final seconds before pausing (set 0 to disable fading)",
+          "type": "range",
+          "default": "15",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "到期前音量渐弱时长",
+              "description": "到期前最后几秒平滑降低音量，避免戛然而止；设为 0 可关闭渐弱"
+            }
+          }
+        },
+        {
+          "key": "finish_action",
+          "label": "Action When Timer Ends",
+          "description": "Choose whether to pause playback or close mpv (never shuts down your computer)",
+          "type": "select",
+          "default": "pause",
+          "options": [
+            {
+              "value": "pause",
+              "label": "Pause Playback",
+              "l10n": {
+                "zh-CN": {
+                  "label": "暂停播放"
+                }
+              }
+            },
+            {
+              "value": "quit",
+              "label": "Close Player",
+              "l10n": {
+                "zh-CN": {
+                  "label": "退出 mpv"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "到期执行动作",
+              "description": "仅在播放器内暂停或退出 mpv，绝不触发系统关机或休眠"
+            }
+          }
+        },
+        {
+          "key": "show_countdown_osd",
+          "label": "Show Countdown Reminders",
+          "description": "Display gentle on-screen notices at 1 minute remaining and during fade-out",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "显示到期提醒提示",
+              "description": "剩余最后 1 分钟与进入音量渐弱时在屏幕轻柔提示"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#B39DDB",
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/smart-pause",
+      "name": "Smart Pause on Minimize",
+      "summary": "Automatically pause video playback when minimized and resume when restored, without interrupting audio-only listening",
+      "l10n": {
+        "zh-CN": {
+          "name": "最小化自动暂停",
+          "summary": "窗口最小化或失焦时自动暂停视频、还原后无缝续播；纯音频听歌不打断，也不误恢复手动暂停的画面"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/smart-pause",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-smart-pause-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-smart-pause-registry-v1.2.2-any.tar.gz",
+          "sha256": "1893aca3e0c23f1af217c0b95b966954bacd392f90230d6c22d5dc9cf91160a1",
+          "size": 5930,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+m",
+          "command": "script-message mpvhub-smart-pause-toggle",
+          "comment": "Toggle smart auto-pause",
+          "l10n": {
+            "zh-CN": {
+              "comment": "开启或关闭最小化自动暂停"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "smart_pause",
+      "optionsSchema": [
+        {
+          "key": "enabled",
+          "label": "Enable Smart Pause",
+          "description": "Master switch for automatic pause and resume",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "启用智能自动暂停",
+              "description": "自动暂停与还原续播总开关"
+            }
+          }
+        },
+        {
+          "key": "pause_on_minimize",
+          "label": "Pause When Minimized",
+          "description": "Automatically pause playback when the mpv window is minimized",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "窗口最小化时暂停",
+              "description": "将播放器窗口最小化到任务栏或程序坞时自动暂停"
+            }
+          }
+        },
+        {
+          "key": "pause_on_unfocus",
+          "label": "Pause When Window Loses Focus",
+          "description": "Also pause when switching to another application window",
+          "type": "bool",
+          "default": "no",
+          "l10n": {
+            "zh-CN": {
+              "label": "切到其他窗口时暂停",
+              "description": "窗口失去焦点时自动暂停（多屏看剧建议保持关闭）"
+            }
+          }
+        },
+        {
+          "key": "auto_resume",
+          "label": "Auto-Resume on Restore",
+          "description": "Resume playback automatically when restoring a window paused by this plugin",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "恢复窗口后自动续播",
+              "description": "仅自动恢复由本插件暂停的画面，绝不误恢复你手动暂停的内容"
+            }
+          }
+        },
+        {
+          "key": "video_only",
+          "label": "Video Tracks Only",
+          "description": "Never interrupt audio-only music or podcast playback (ignores album cover art)",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "仅对视频生效（听歌不停）",
+              "description": "仅存在真实视频轨时触发，播放音乐或带封面音频文件时保持连续播放"
+            }
+          }
+        },
+        {
+          "key": "resume_delay_ms",
+          "label": "Resume Delay",
+          "description": "Brief grace delay before resuming after restoring the window",
+          "type": "range",
+          "default": "150",
+          "min": 0,
+          "max": 1000,
+          "step": 50,
+          "unit": "ms",
+          "l10n": {
+            "zh-CN": {
+              "label": "续播缓冲延迟",
+              "description": "还原窗口后稍等片刻再继续播放，避免窗口动画期间漏看画面"
+            }
+          }
+        },
+        {
+          "key": "show_osd",
+          "label": "Show OSD Status",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "显示 OSD 状态提示"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#60A5FA",
+          "l10n": {
+            "zh-CN": {
+              "label": "OSD 提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/stream-reload",
+      "name": "Auto Stream Reconnect",
+      "summary": "Automatically reconnect and resume playback when NAS, WebDAV, or HTTP streams stall or drop",
+      "l10n": {
+        "zh-CN": {
+          "name": "断流自动重连",
+          "summary": "看 NAS、WebDAV 或网络流媒体卡顿断流时自动记进度并退避重连续播，不影响本地文件正常播完"
+        }
+      },
+      "category": "script",
+      "version": "1.0.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/stream-reload",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-stream-reload-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-stream-reload-registry-v1.2.2-any.tar.gz",
+          "sha256": "76096be27fa921f897f391d68b7eb7a85a22229b7f7bf110c14f14fe8d53b83a",
+          "size": 7670,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+r",
+          "command": "script-message mpvhub-stream-reload-now",
+          "comment": "Reload current stream at current position",
+          "l10n": {
+            "zh-CN": {
+              "comment": "在当前进度立即重连媒体流"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+r",
+          "command": "script-message mpvhub-stream-reload-toggle",
+          "comment": "Toggle automatic stream reconnect",
+          "l10n": {
+            "zh-CN": {
+              "comment": "开启或关闭断流自动重连"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "stream_reload",
+      "optionsSchema": [
+        {
+          "key": "enabled",
+          "label": "Enable Auto-Reconnect",
+          "description": "Automatically reload network streams after a cache stall or unexpected disconnect",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "启用断流自动重连",
+              "description": "网络流卡顿超时或异常中断时自动重连并恢复播放进度"
+            }
+          }
+        },
+        {
+          "key": "stall_timeout_sec",
+          "label": "Cache Stall Timeout",
+          "description": "Seconds spent waiting for network cache before triggering a reconnect",
+          "type": "range",
+          "default": "10",
+          "min": 3,
+          "max": 60,
+          "step": 1,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "缓冲卡顿超时时间",
+              "description": "流媒体持续缓冲超过该秒数后自动触发重连"
+            }
+          }
+        },
+        {
+          "key": "reload_on_premature_eof",
+          "label": "Reconnect on Unexpected EOF",
+          "description": "Reload network streams that stop well before the actual video end",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "异常断流自动续播",
+              "description": "网络流未播完就提前断开时自动重连，不会误触本地文件或正常播完的视频"
+            }
+          }
+        },
+        {
+          "key": "max_retries",
+          "label": "Maximum Consecutive Retries",
+          "description": "Stop retrying after this many consecutive failures to avoid endless loops",
+          "type": "range",
+          "default": "5",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "l10n": {
+            "zh-CN": {
+              "label": "最大连续重试次数",
+              "description": "达到上限后停止重试，防止源失效时无限循环"
+            }
+          }
+        },
+        {
+          "key": "retry_delay_sec",
+          "label": "Initial Retry Delay",
+          "description": "Base wait time before reconnecting (increases gradually with exponential backoff)",
+          "type": "range",
+          "default": "2",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "unit": "s",
+          "l10n": {
+            "zh-CN": {
+              "label": "初始退避重连间隔",
+              "description": "首次重连前等待的秒数，后续重试会按指数退避逐步拉长间隔"
+            }
+          }
+        },
+        {
+          "key": "show_osd",
+          "label": "Show OSD Notifications",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "显示 OSD 重连提示"
+            }
+          }
+        },
+        {
+          "key": "osd_language",
+          "label": "On-Screen Message Language",
+          "description": "Follow mpvhub Studio interface language automatically, or force Simplified Chinese / English",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese (zh-CN)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文 (zh-CN)"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English (en)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English (en)"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "屏幕提示语言",
+              "description": "自动跟随 mpvhub 界面语言，或固定使用简体中文 / English"
+            }
+          }
+        },
+        {
+          "key": "osd_color",
+          "label": "OSD Accent Color",
+          "type": "color",
+          "default": "#34D399",
+          "l10n": {
+            "zh-CN": {
+              "label": "OSD 提示高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub/sub-pause",
+      "name": "Language Listening Assistant",
+      "summary": "Auto-pause at each subtitle line, replay sentences with one key, and practice blind listening with quick subtitle peek",
+      "l10n": {
+        "zh-CN": {
+          "name": "外语精听学习助手",
+          "summary": "支持每句字幕自动暂停、一键复读当前或上一句台词，以及盲听隐藏字幕与临时偷看字幕"
+        }
+      },
+      "category": "script",
+      "version": "1.1.1",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/sub-pause",
+      "license": "MIT",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/mpvhub-sub-pause-registry-v1.2.2-any.tar.gz",
+          "mirrorPath": "blobs/mpvhub-sub-pause-registry-v1.2.2-any.tar.gz",
+          "sha256": "2a39fde504cbe7a12a370e227030ccf64ad49ede0658cd8e04ea8874e513b28d",
+          "size": 7086,
+          "format": "tar.gz"
+        }
+      ],
+      "inputBindings": [
+        {
+          "key": "Alt+n",
+          "command": "script-message mpvhub-sub-pause-toggle",
+          "comment": "Toggle subtitle boundary auto-pause",
+          "l10n": {
+            "zh-CN": {
+              "comment": "开启或关闭每句字幕自动暂停"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+n",
+          "command": "script-message mpvhub-sub-pause-resume",
+          "comment": "Resume to next subtitle line",
+          "l10n": {
+            "zh-CN": {
+              "comment": "继续播放到下一句字幕"
+            }
+          }
+        },
+        {
+          "key": "Alt+p",
+          "command": "script-message mpvhub-sub-pause-replay",
+          "comment": "Replay current or previous subtitle line",
+          "l10n": {
+            "zh-CN": {
+              "comment": "复读当前或上一句台词"
+            }
+          }
+        },
+        {
+          "key": "Alt+h",
+          "command": "script-message mpvhub-sub-pause-blind-toggle",
+          "comment": "Toggle blind-listening mode (hide subtitles)",
+          "l10n": {
+            "zh-CN": {
+              "comment": "开启或关闭盲听模式（隐藏字幕）"
+            }
+          }
+        },
+        {
+          "key": "Alt+Shift+h",
+          "command": "script-message mpvhub-sub-pause-peek",
+          "comment": "Temporarily peek hidden subtitle",
+          "l10n": {
+            "zh-CN": {
+              "comment": "盲听时临时偷看字幕"
+            }
+          }
+        }
+      ],
+      "scriptOptsName": "sub_pause",
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "observeroftime/clipshot",
+      "name": "clipshot",
+      "summary": "Copy current frame screenshot directly to OS clipboard",
+      "l10n": {
+        "zh-CN": {
+          "name": "截图直存剪贴板",
+          "summary": "一键截屏直接复制进系统剪贴板"
+        }
+      },
+      "category": "script",
+      "version": "1.0.0",
+      "homepage": "https://github.com/ObserverOfTime/mpv-scripts",
+      "license": "0BSD",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/observeroftime-clipshot-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/observeroftime-clipshot-1.0.0-any.tar.gz",
+          "sha256": "4bcef19372615cce19b3024b01ee3334211963350b4505f8eb599afd3d246628",
+          "size": 1413,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/ObserverOfTime/mpv-scripts",
+        "sourceCommit": "da0ac047b73727ef712d30a661f5aedd4f8c55a2",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "occivink/crop",
+      "name": "crop",
+      "summary": "Interactive video cropping tool",
+      "l10n": {
+        "zh-CN": {
+          "name": "可视化画面裁切",
+          "summary": "鼠标框选裁切视频黑边"
+        }
+      },
+      "category": "script",
+      "version": "1.0.0",
+      "homepage": "https://github.com/occivink/mpv-scripts",
+      "license": "Unlicense",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/occivink-crop-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/occivink-crop-1.0.0-any.tar.gz",
+          "sha256": "da285215e9540cb2641e13721e5762be36acb377a0a31d464d39bf94b024371a",
+          "size": 5021,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/occivink/mpv-scripts",
+        "sourceCommit": "01f3e99558915bb715b614d7f4b052230360eb21",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "occivink/seek-to",
+      "name": "seek-to",
+      "summary": "Jump directly to HH:MM:SS timestamp",
+      "l10n": {
+        "zh-CN": {
+          "name": "精准时间点跳转",
+          "summary": "键入时分秒精准空降时间点"
+        }
+      },
+      "category": "script",
+      "version": "1.0.0",
+      "homepage": "https://github.com/occivink/mpv-scripts",
+      "license": "Unlicense",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/occivink-seek-to-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/occivink-seek-to-1.0.0-any.tar.gz",
+          "sha256": "fd7377073ebd3b4f17c5ce7c79f362bb77ce5a0e2d5cc5732de50665a5f261f8",
+          "size": 2164,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/occivink/mpv-scripts",
+        "sourceCommit": "01f3e99558915bb715b614d7f4b052230360eb21",
+        "builtBy": "github-actions"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "po5/memo",
+      "name": "memo",
+      "summary": "Recent files menu for mpv",
+      "l10n": {
+        "zh-CN": {
+          "name": "最近播放历史记录",
+          "summary": "可视化最近观看历史与一键续播菜单"
+        }
+      },
+      "category": "script",
+      "version": "1.4.0",
+      "homepage": "https://github.com/po5/memo",
+      "license": "GPL-3.0",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/po5-memo-1.4.0-any.tar.gz",
+          "mirrorPath": "blobs/po5-memo-1.4.0-any.tar.gz",
+          "sha256": "cebbc78de1e7c7e43bd8fd73107bdc6d5b091f6f430f76487cdda476da1d754f",
+          "size": 24695,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "memo",
+      "provenance": {
+        "sourceRepo": "https://github.com/po5/memo",
+        "sourceCommit": "e0624611438b2e19ef4b7e24f53461c9d0304b07",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "fs-write"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/memo.lua",
+          "line": 131,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "history = io.open(history_path, \"a+b\")"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "po5/thumbfast",
+      "name": "thumbfast",
+      "summary": "High-performance on-the-fly thumbnailer script for mpv",
+      "l10n": {
+        "zh-CN": {
+          "name": "thumbfast 进度条缩略图",
+          "summary": "高性能零缓存进度条实时预览缩略图引擎"
+        }
+      },
+      "category": "ui",
+      "version": "1.0.0",
+      "homepage": "https://github.com/po5/thumbfast",
+      "license": "MPL-2.0",
+      "provides": [
+        "slot:thumbnailer"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/po5-thumbfast-1.0.0-any.tar.gz",
+          "mirrorPath": "blobs/po5-thumbfast-1.0.0-any.tar.gz",
+          "sha256": "26dd1109b26b210e598a38bba528cd3aea9c30a117a8121b68fe5bd594238e91",
+          "size": 13826,
+          "format": "tar.gz"
+        }
+      ],
+      "scriptOptsName": "thumbfast",
+      "optionsSchema": [
+        {
+          "key": "max_height",
+          "label": "Max Height",
+          "type": "number",
+          "default": "200",
+          "min": 80,
+          "max": 480,
+          "l10n": {
+            "zh-CN": {
+              "label": "缩略图最大高度"
+            }
+          }
+        },
+        {
+          "key": "max_width",
+          "label": "Max Width",
+          "type": "number",
+          "default": "200",
+          "min": 80,
+          "max": 640,
+          "l10n": {
+            "zh-CN": {
+              "label": "缩略图最大宽度"
+            }
+          }
+        },
+        {
+          "key": "hwdec",
+          "label": "Hardware Decode",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "缩略图硬解加速"
+            }
+          }
+        },
+        {
+          "key": "network",
+          "label": "Enable on Network/NAS",
+          "type": "bool",
+          "default": "no",
+          "l10n": {
+            "zh-CN": {
+              "label": "网络/SMB 路径启用缩略图"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/po5/thumbfast",
+        "sourceCommit": "330d25ff55c749046051370a2afe5cd045e8f9fe",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "fs-write",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 73,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "return mp.command_native_async({name = \"subprocess\", playback_only = true, args = args, env = en..."
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 75,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "return mp.command_native({name = \"subprocess\", playback_only = false, capture_stdout = true, arg..."
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 437,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.remove(options.thumbnail)"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 438,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.remove(options.thumbnail..\".bgra\")"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 496,
+          "rule": "lua.io-write",
+          "capability": "fs-write",
+          "snippet": "local script = io.open(client_script_path, \"w+\")"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 647,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.remove(to)"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 650,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.rename(from, to)"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 918,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.remove(options.socket)"
+        },
+        {
+          "file": "scripts/thumbfast.lua",
+          "line": 919,
+          "rule": "lua.os-fs",
+          "capability": "fs-write",
+          "snippet": "os.remove(options.socket..\".run\")"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "rsms/inter",
+      "name": "Inter Subtitle Font",
+      "summary": "Crisp, highly readable modern sans-serif subtitle font (Regular & SemiBold, SIL OFL-1.1)",
+      "l10n": {
+        "zh-CN": {
+          "name": "Inter 现代英文字幕字体",
+          "summary": "专为屏幕阅读优化的清晰无衬线字幕字体（含常规与半粗体，SIL OFL-1.1）"
+        }
+      },
+      "category": "font",
+      "version": "4.1.0",
+      "homepage": "https://github.com/rsms/inter",
+      "license": "OFL-1.1",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/rsms-inter-4.1.0-any.tar.gz",
+          "mirrorPath": "blobs/rsms-inter-4.1.0-any.tar.gz",
+          "sha256": "0ca6bf051b662202c1812c434cb641904fea31aadecce2b213f465a2dec0406d",
+          "size": 410774,
+          "format": "tar.gz"
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/rsms/inter",
+        "sourceCommit": "e3a3d4c57d5ecc01453a575621882a384c1995a3",
+        "sourceTag": "v4.1",
+        "builtBy": "upstream-release"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "samillion/modernz",
+      "name": "ModernZ",
+      "summary": "Sleek modern OSC replacing deprecated ModernX with active maintenance",
+      "l10n": {
+        "zh-CN": {
+          "name": "ModernZ 现代底栏",
+          "summary": "活跃维护的现代化底栏 OSC（替代停更的 ModernX）"
+        }
+      },
+      "category": "ui",
+      "version": "0.3.3",
+      "homepage": "https://github.com/Samillion/ModernZ",
+      "license": "LGPL-2.1",
+      "provides": [
+        "slot:osc"
+      ],
+      "recommends": [
+        "po5/thumbfast"
+      ],
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/samillion-modernz-0.3.3-any.tar.gz",
+          "mirrorPath": "blobs/samillion-modernz-0.3.3-any.tar.gz",
+          "sha256": "e0f7efe480f96db193ab4a0fe7c26aa328f740b3318df763a45bb9ed66355c6a",
+          "size": 73000,
+          "format": "tar.gz"
+        }
+      ],
+      "mpvConfPatches": {
+        "osc": "no"
+      },
+      "scriptOptsName": "modernz",
+      "optionsSchema": [
+        {
+          "key": "showwindowed",
+          "label": "Show in Windowed Mode",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "窗口模式显示控制栏"
+            }
+          }
+        },
+        {
+          "key": "showfullscreen",
+          "label": "Show in Fullscreen",
+          "type": "bool",
+          "default": "yes",
+          "l10n": {
+            "zh-CN": {
+              "label": "全屏模式显示控制栏"
+            }
+          }
+        },
+        {
+          "key": "hidetimeout",
+          "label": "Hide Timeout (ms)",
+          "type": "number",
+          "default": "2000",
+          "min": 300,
+          "max": 10000,
+          "l10n": {
+            "zh-CN": {
+              "label": "自动隐藏延迟(毫秒)"
+            }
+          }
+        },
+        {
+          "key": "seekbarfg_color",
+          "label": "Seekbar Color",
+          "type": "color",
+          "default": "#E39C42",
+          "l10n": {
+            "zh-CN": {
+              "label": "进度条高亮色"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/Samillion/ModernZ",
+        "sourceCommit": "1e405f02459328d9f51c24945892010f14d9c825",
+        "sourceTag": "v0.3.3",
+        "builtBy": "upstream-release"
+      },
+      "capabilities": [
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/modernz.lua",
+          "line": 1892,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "tomasklaen/uosc",
+      "name": "uosc",
+      "summary": "Feature-rich minimalist proximity-based UI for mpv",
+      "l10n": {
+        "zh-CN": {
+          "name": "uosc 现代界面",
+          "summary": "极简高颜值贴边交互界面、菜单与文件浏览器（主流首选）"
+        }
+      },
+      "category": "ui",
+      "version": "5.13.0",
+      "homepage": "https://github.com/tomasklaen/uosc",
+      "license": "LGPL-2.1",
+      "provides": [
+        "slot:osc"
+      ],
+      "recommends": [
+        "po5/thumbfast"
+      ],
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-linux-amd64.tar.gz",
+          "sha256": "bc70b571386b1a419d35ff48897bda38d9ea021dfc236293ec4dde5499e50b62",
+          "size": 3098608,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-linux"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-linux-arm64.tar.gz",
+          "sha256": "8b6e47169c3f71feb62873980c60c33576c09393d7b53205ae2a8d08a298eac9",
+          "size": 2878136,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-linux"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-darwin-amd64.tar.gz",
+          "sha256": "2c4643dd72009f684d91bff0d42e702bd206229db7319b7aefa01e2ede69db03",
+          "size": 3131040,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-darwin"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-darwin-arm64.tar.gz",
+          "sha256": "770f1f735a83ff136f89e9b6d2133fe38d679b39dfa6b097d9f16be9e8d469db",
+          "size": 2962872,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-darwin"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-windows-amd64.tar.gz",
+          "sha256": "0a214bb5b50f356b20b69d51473c583cbff4e4c780020b6fca81c5451547cf1e",
+          "size": 3131757,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-windows.exe"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub-registry/releases/download/registry-blobs-v1/tomasklaen-uosc-5.13.0-windows-arm64.tar.gz",
+          "sha256": "1369a003531c7b6109a782d149c30feb88ae3760da2a852227ed4a2964311b15",
+          "size": 2877453,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uosc/bin/ziggy-windows.exe"
+          ]
+        }
+      ],
+      "mpvConfPatches": {
+        "border": "no",
+        "osc": "no",
+        "osd-bar": "no"
+      },
+      "scriptOptsName": "uosc",
+      "optionsSchema": [
+        {
+          "key": "timeline_style",
+          "label": "Timeline Style",
+          "type": "select",
+          "default": "line",
+          "options": [
+            {
+              "value": "line",
+              "label": "line"
+            },
+            {
+              "value": "bar",
+              "label": "bar"
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "进度条样式"
+            }
+          }
+        },
+        {
+          "key": "timeline_size",
+          "label": "Timeline Size",
+          "type": "number",
+          "default": "40",
+          "min": 16,
+          "max": 80,
+          "l10n": {
+            "zh-CN": {
+              "label": "进度条高度(px)"
+            }
+          }
+        },
+        {
+          "key": "progress",
+          "label": "Mini Progress Bar",
+          "type": "select",
+          "default": "windowed",
+          "options": [
+            {
+              "value": "always",
+              "label": "always"
+            },
+            {
+              "value": "fullscreen",
+              "label": "fullscreen"
+            },
+            {
+              "value": "windowed",
+              "label": "windowed"
+            },
+            {
+              "value": "never",
+              "label": "never"
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "常驻迷你进度条"
+            }
+          }
+        },
+        {
+          "key": "volume",
+          "label": "Volume Control",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "value": "left",
+              "label": "left"
+            },
+            {
+              "value": "right",
+              "label": "right"
+            },
+            {
+              "value": "none",
+              "label": "none"
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "音量滑块位置"
+            }
+          }
+        },
+        {
+          "key": "top_bar",
+          "label": "Top Bar Visibility",
+          "type": "select",
+          "default": "no-border",
+          "options": [
+            {
+              "value": "never",
+              "label": "never"
+            },
+            {
+              "value": "no-border",
+              "label": "no-border"
+            },
+            {
+              "value": "always",
+              "label": "always"
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "顶栏显示时机"
+            }
+          }
+        },
+        {
+          "key": "scale",
+          "label": "UI Scale",
+          "type": "number",
+          "default": "1",
+          "min": 0.5,
+          "max": 2.5,
+          "l10n": {
+            "zh-CN": {
+              "label": "界面缩放倍率"
+            }
+          }
+        },
+        {
+          "key": "languages",
+          "label": "UI Language",
+          "type": "string",
+          "default": "slang,en",
+          "l10n": {
+            "zh-CN": {
+              "label": "菜单语言"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "sourceRepo": "https://github.com/tomasklaen/uosc",
+        "sourceCommit": "d124c2c930d69446448022851373e00ae592390d",
+        "sourceTag": "5.13.0",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "dynamic-code",
+        "native-binary",
+        "network",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/uosc/bin/ziggy-linux",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        },
+        {
+          "file": "scripts/uosc/elements/Updater.lua",
+          "line": 173,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/elements/Updater.lua",
+          "line": 191,
+          "rule": "network-cli",
+          "capability": "network",
+          "snippet": "for _, name in ipairs({'curl', 'unzip'}) do"
+        },
+        {
+          "file": "scripts/uosc/elements/Updater.lua",
+          "line": 193,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/lib/menus.lua",
+          "line": 389,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/lib/menus.lua",
+          "line": 1119,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/lib/utils.lua",
+          "line": 26,
+          "rule": "ffi.load",
+          "capability": "native-binary",
+          "snippet": "shlwapi = ffi.load('shlwapi'),"
+        },
+        {
+          "file": "scripts/uosc/lib/utils.lua",
+          "line": 26,
+          "rule": "lua.dynamic-code",
+          "capability": "dynamic-code",
+          "snippet": "shlwapi = ffi.load('shlwapi'),"
+        },
+        {
+          "file": "scripts/uosc/lib/utils.lua",
+          "line": 653,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/lib/utils.lua",
+          "line": 872,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/lib/utils.lua",
+          "line": 898,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = 'subprocess',"
+        },
+        {
+          "file": "scripts/uosc/bin/ziggy-darwin",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        },
+        {
+          "file": "scripts/uosc/bin/ziggy-windows.exe",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "uvu/uvu-anime",
+      "name": "UvU Anime",
+      "summary": "Cross-platform Danmaku (Dandanplay) + Bangumi Comments HUD & Phone Companion",
+      "l10n": {
+        "zh-CN": {
+          "name": "UvU 弹幕与 Bangumi 评论",
+          "summary": "三档无损弹幕渲染 + 本地繁简实时转换 + Bangumi 单集评论/长评 + 手机副屏联动扩展"
+        }
+      },
+      "category": "extension",
+      "version": "0.2.2",
+      "minMpvVersion": "0.37.0",
+      "minMpvhubVersion": "0.2.0",
+      "homepage": "https://github.com/BeingNoAbility/mpvhub/tree/main/plugins/uvu-anime",
+      "license": "GPL-3.0",
+      "provides": [
+        "slot:danmaku"
+      ],
+      "artifacts": [
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-darwin-amd64.tar.gz",
+          "sha256": "3ee19d43717211840ec88d700c139e1ba39d2f7613e716edb43f5b42be44384b",
+          "size": 3152758,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-darwin-arm64.tar.gz",
+          "sha256": "879dd4f49b31f72edc6b5da04b6c0e940fe34f0c96e90b5181574b898ce04ad4",
+          "size": 2976672,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-linux-amd64.tar.gz",
+          "sha256": "a917c788ba6fe2fe7bec999f9aa80ea93cef4edcbf19f47a174a8d2cc8c9bcfb",
+          "size": 3101315,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-linux-arm64.tar.gz",
+          "sha256": "1ed3c893b044dcaad53cba4efc362d25853bc7419074957d42e58fb4bf5ca9f5",
+          "size": 2866244,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-windows-amd64.tar.gz",
+          "sha256": "2e88250e42038e8e0e472d19a0b30639b7850bba329cf955ac9b6ab5f6187a00",
+          "size": 3185333,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime.exe"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "arm64",
+          "url": "https://github.com/BeingNoAbility/mpvhub/releases/download/v1.2.2/uvu-anime-registry-v1.2.2-windows-arm64.tar.gz",
+          "sha256": "2cc6c0409bba284396164b13322fa5c2410f46c495085a39add2b07082b80c8f",
+          "size": 2906510,
+          "format": "tar.gz",
+          "executables": [
+            "scripts/uvu/uvu-anime.exe"
+          ]
+        }
+      ],
+      "scriptOptsName": "uvu_plugin",
+      "optionGroups": [
+        {
+          "id": "general",
+          "label": "Lua Bridge Settings",
+          "l10n": {
+            "zh-CN": {
+              "label": "Lua 桥接设置"
+            }
+          }
+        },
+        {
+          "id": "shortcuts",
+          "label": "Shortcuts",
+          "l10n": {
+            "zh-CN": {
+              "label": "快捷键绑定"
+            }
+          }
+        }
+      ],
+      "optionsSchema": [
+        {
+          "key": "osd_language",
+          "label": "Lua OSD Language",
+          "group": "general",
+          "description": "Language for Lua bridge OSD messages (follows mpvhub Studio locale when set to Auto)",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Follow mpvhub Studio (Auto)",
+              "l10n": {
+                "zh-CN": {
+                  "label": "跟随 mpvhub 界面语言（自动）"
+                }
+              }
+            },
+            {
+              "value": "zh-CN",
+              "label": "Simplified Chinese",
+              "l10n": {
+                "zh-CN": {
+                  "label": "简体中文"
+                }
+              }
+            },
+            {
+              "value": "en",
+              "label": "English",
+              "l10n": {
+                "zh-CN": {
+                  "label": "English"
+                }
+              }
+            }
+          ],
+          "l10n": {
+            "zh-CN": {
+              "label": "Lua 提示语言",
+              "description": "控制 Lua 桥接脚本的 OSD 提示语言，设为自动时实时跟随 mpvhub 控制中心语言"
+            }
+          }
+        },
+        {
+          "key": "prefer_external_prompt",
+          "label": "Prefer Native OS Search Dialog",
+          "group": "general",
+          "description": "Use native OS dialog (zenity/kdialog/PowerShell/osascript) instead of mp.input for manual search",
+          "type": "bool",
+          "default": "no",
+          "l10n": {
+            "zh-CN": {
+              "label": "使用系统原生搜索框（Linux 中文输入法）",
+              "description": "手动搜番按 K 时优先弹出系统原生输入框（适合 Linux 外部中文输入法环境）"
+            }
+          }
+        },
+        {
+          "key": "key_comments",
+          "label": "Comments HUD Key",
+          "group": "shortcuts",
+          "description": "Keybinding to toggle the Bangumi comments & reviews OSD drawer",
+          "type": "keybinding",
+          "default": "C",
+          "l10n": {
+            "zh-CN": {
+              "label": "评论抽屉快捷键",
+              "description": "打开或关闭 Bangumi 单集评论与条目长评抽屉（留空禁用）"
+            }
+          }
+        },
+        {
+          "key": "key_manual",
+          "label": "Manual Match Key",
+          "group": "shortcuts",
+          "description": "Keybinding to open the manual Danmaku / Bangumi match selector",
+          "type": "keybinding",
+          "default": "M",
+          "l10n": {
+            "zh-CN": {
+              "label": "手动匹配快捷键",
+              "description": "打开免输入法分页手动匹配选择器（留空禁用）"
+            }
+          }
+        },
+        {
+          "key": "key_danmaku",
+          "label": "Toggle Danmaku Key",
+          "group": "shortcuts",
+          "description": "Keybinding to toggle danmaku visibility (default D overrides mpv built-in cycle deband)",
+          "type": "keybinding",
+          "default": "D",
+          "l10n": {
+            "zh-CN": {
+              "label": "弹幕开关快捷键",
+              "description": "开关弹幕显示（默认 D 会覆盖 mpv 原生 cycle deband，可按需修改或留空）"
+            }
+          }
+        },
+        {
+          "key": "key_studio",
+          "label": "Open Studio Key",
+          "group": "shortcuts",
+          "description": "Optional standalone keybinding to launch mpvhub Studio (empty by default because mpvhub.lua binds Ctrl+,)",
+          "placeholder": "Ctrl+,",
+          "type": "keybinding",
+          "l10n": {
+            "zh-CN": {
+              "label": "打开控制中心快捷键",
+              "description": "独立安装时可选绑定唤起 mpvhub Studio 的热键（默认留空，由 mpvhub.lua 统一管理 Ctrl+,）",
+              "placeholder": "Ctrl+,"
+            }
+          }
+        },
+        {
+          "key": "key_offset_minus",
+          "label": "Danmaku Offset -0.5s Key",
+          "group": "shortcuts",
+          "description": "Shift danmaku timing earlier by 0.5 seconds",
+          "type": "keybinding",
+          "default": "Alt+[",
+          "l10n": {
+            "zh-CN": {
+              "label": "弹幕时间偏移 -0.5s 快捷键",
+              "description": "将弹幕时间轴提前 0.5 秒（留空禁用）"
+            }
+          }
+        },
+        {
+          "key": "key_offset_plus",
+          "label": "Danmaku Offset +0.5s Key",
+          "group": "shortcuts",
+          "description": "Shift danmaku timing later by 0.5 seconds",
+          "type": "keybinding",
+          "default": "Alt+]",
+          "l10n": {
+            "zh-CN": {
+              "label": "弹幕时间偏移 +0.5s 快捷键",
+              "description": "将弹幕时间轴延后 0.5 秒（留空禁用）"
+            }
+          }
+        },
+        {
+          "key": "key_sub_next",
+          "label": "Next Primary Subtitle Key",
+          "group": "shortcuts",
+          "description": "Cycle to next primary subtitle track while skipping the injected UvU danmaku track",
+          "type": "keybinding",
+          "default": "j",
+          "l10n": {
+            "zh-CN": {
+              "label": "下一主字幕轨快捷键",
+              "description": "切换下一个主字幕轨并自动跳过 UvU 注入弹幕轨"
+            }
+          }
+        },
+        {
+          "key": "key_sub_prev",
+          "label": "Previous Primary Subtitle Key",
+          "group": "shortcuts",
+          "description": "Cycle to previous primary subtitle track while skipping the injected UvU danmaku track",
+          "type": "keybinding",
+          "default": "J",
+          "l10n": {
+            "zh-CN": {
+              "label": "上一主字幕轨快捷键",
+              "description": "切换上一个主字幕轨并自动跳过 UvU 注入弹幕轨"
+            }
+          }
+        },
+        {
+          "key": "key_sec_sub_next",
+          "label": "Next Secondary Subtitle Key",
+          "group": "shortcuts",
+          "description": "Cycle to next secondary subtitle track (mpv >= 0.39) while skipping the UvU danmaku track",
+          "type": "keybinding",
+          "default": "Alt+j",
+          "l10n": {
+            "zh-CN": {
+              "label": "下一副字幕轨快捷键",
+              "description": "切换下一个副字幕轨（mpv >= 0.39）并自动跳过 UvU 弹幕轨"
+            }
+          }
+        },
+        {
+          "key": "key_sec_sub_prev",
+          "label": "Previous Secondary Subtitle Key",
+          "group": "shortcuts",
+          "description": "Cycle to previous secondary subtitle track (mpv >= 0.39) while skipping the UvU danmaku track",
+          "type": "keybinding",
+          "default": "Alt+J",
+          "l10n": {
+            "zh-CN": {
+              "label": "上一副字幕轨快捷键",
+              "description": "切换上一个副字幕轨（mpv >= 0.39）并自动跳过 UvU 弹幕轨"
+            }
+          }
+        }
+      ],
+      "extension": {
+        "protocol": "ext-v1",
+        "configFile": "script-opts/uvu_plugin.json",
+        "configMode": "0600"
+      },
+      "provenance": {
+        "sourceRepo": "https://github.com/BeingNoAbility/mpvhub",
+        "sourceCommit": "ff958f798b8ff79acd79d5311dc8d5dca9f7f8b4",
+        "sourceTag": "v1.2.2",
+        "builtBy": "github-actions"
+      },
+      "capabilities": [
+        "native-binary",
+        "subprocess"
+      ],
+      "scanFindings": [
+        {
+          "file": "scripts/uvu/main.lua",
+          "line": 252,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/uvu/main.lua",
+          "line": 534,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/uvu/main.lua",
+          "line": 604,
+          "rule": "mp.subprocess",
+          "capability": "subprocess",
+          "snippet": "name = \"subprocess\","
+        },
+        {
+          "file": "scripts/uvu/uvu-anime",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        },
+        {
+          "file": "scripts/uvu/uvu-anime.exe",
+          "rule": "compiled-binary",
+          "capability": "native-binary",
+          "snippet": "bundled native executable"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "schemaVersion": 1,
+      "id": "anime-danmaku",
+      "name": "Anime 4K + Danmaku",
+      "description": "uosc UI, thumbnails, Anime4K upscaling, danmaku & Bangumi comments, hold-to-speed, OP/ED auto-skip, and debanding",
+      "l10n": {
+        "zh-CN": {
+          "name": "二次元追番全家桶",
+          "description": "uosc 界面 + 进度条缩略图 + Anime4K 增强 + 弹幕与番剧评论 + 长按倍速 + 片头片尾跳过 + 去色带，追番一步到位。"
+        }
+      },
+      "packages": [
+        "tomasklaen/uosc",
+        "po5/thumbfast",
+        "mpv-org/autoload",
+        "bloc97/anime4k",
+        "uvu/uvu-anime",
+        "mpvhub/hold-speed",
+        "mpvhub/chapter-skip"
+      ],
+      "options": {
+        "alang": "jpn,ja,chi,zh",
+        "deband": "yes",
+        "deband-iterations": "2",
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "slang": "chs,sc,zh-Hans,zh,chi,cht",
+        "sub-ass-override": "yes",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan",
+          "sub-font": "PingFang SC"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11",
+          "sub-font": "Microsoft YaHei UI"
+        }
+      },
+      "shaderPresets": {
+        "bloc97/anime4k": "mode-a"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "bedtime-cozy",
+      "name": "Late-Night Cozy Bedside",
+      "description": "Perfect for dorms or bedtime viewing with gentle night audio, smooth volume-fade sleep timer, phone remote folder browsing, and smart pause",
+      "l10n": {
+        "zh-CN": {
+          "name": "深夜寝室 / 躺床伴侣",
+          "description": "寝室与睡前观影专属：轻巧 ModernZ 底栏 + 深夜护耳不炸耳 + 渐弱休眠定时 + 躺床手机远程选片 + 最小化暂停。"
+        }
+      },
+      "packages": [
+        "samillion/modernz",
+        "po5/thumbfast",
+        "mpvhub/night-audio",
+        "mpvhub/sleep-timer",
+        "mpvhub/file-remote",
+        "mpvhub/smart-pause"
+      ],
+      "options": {
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan",
+          "sub-font": "PingFang SC"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11",
+          "sub-font": "Microsoft YaHei UI"
+        }
+      },
+      "scriptOptsDefaults": {
+        "mpvhub/night-audio": {
+          "default_mode": "night"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "cinema-hdr",
+      "name": "Cinema HDR",
+      "description": "Tuned for 4K HDR movies with natural tone mapping, high-fidelity upscaling, auto black-bar crop, night audio, and NAS reconnect",
+      "l10n": {
+        "zh-CN": {
+          "name": "电影原盘 HDR 影院",
+          "description": "为 4K HDR 电影调校：自然色调映射 + 电影级画质增强 + 超宽屏去黑边 + 深夜护耳人声 + NAS 断流重连与大缓冲。"
+        }
+      },
+      "packages": [
+        "tomasklaen/uosc",
+        "po5/thumbfast",
+        "igv/ssimsuperres",
+        "igv/krigbilateral",
+        "mpvhub/auto-crop",
+        "mpvhub/night-audio",
+        "mpvhub/stream-reload"
+      ],
+      "options": {
+        "demuxer-max-bytes": "512MiB",
+        "dither-depth": "auto",
+        "hdr-compute-peak": "yes",
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "tone-mapping": "spline",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "language-learning",
+      "name": "Language Listening & Shadowing",
+      "description": "Designed for foreign-language listening practice with subtitle-line auto-pause, sentence replay, blind peek, clip bookmarks, and hold-to-speed",
+      "l10n": {
+        "zh-CN": {
+          "name": "外语精听与影子跟读",
+          "description": "为美剧/日剧/外语学习打造：逐句暂停 + 一键复读 + 盲听偷看字幕 + 金句时间书签 + 长按倍速，精听跟读效率翻倍。"
+        }
+      },
+      "packages": [
+        "tomasklaen/uosc",
+        "mpvhub/sub-pause",
+        "mpvhub/bookmarks",
+        "mpvhub/hold-speed"
+      ],
+      "options": {
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "sub-auto": "fuzzy",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan",
+          "sub-font": "PingFang SC"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11",
+          "sub-font": "Microsoft YaHei UI"
+        }
+      },
+      "scriptOptsDefaults": {
+        "mpvhub/sub-pause": {
+          "auto-pause": "yes"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "laptop-eco",
+      "name": "Low-Power Laptop",
+      "description": "Battery-first setup with lightweight ModernZ controls, smart pause on minimize, sleep timer, and gentle night audio",
+      "l10n": {
+        "zh-CN": {
+          "name": "轻薄本低功耗省电",
+          "description": "笔记本续航优先：轻巧 ModernZ 控制栏 + 省电硬解 + 最小化自动暂停 + 睡前定时 + 深夜护耳，安静更持久。"
+        }
+      },
+      "packages": [
+        "samillion/modernz",
+        "po5/thumbfast",
+        "mpv-org/autoload",
+        "mpvhub/smart-pause",
+        "mpvhub/sleep-timer",
+        "mpvhub/night-audio"
+      ],
+      "options": {
+        "deband": "no",
+        "demuxer-max-bytes": "64MiB",
+        "hwdec": "auto-safe",
+        "interpolation": "no",
+        "keep-open": "yes",
+        "profile": "fast",
+        "save-position-on-quit": "yes",
+        "vo": "gpu"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "minimal-modern",
+      "name": "Minimal Modern",
+      "description": "Clean uosc interface, thumbnails, auto next episode, hold-to-speed, smart pause on minimize, and auto stream reconnect",
+      "l10n": {
+        "zh-CN": {
+          "name": "极简现代（全平台通用）",
+          "description": "清爽 uosc 界面 + 进度条缩略图 + 自动连播 + 长按倍速 + 最小化自动暂停 + 断流重连，零折腾平替商业播放器。"
+        }
+      },
+      "packages": [
+        "tomasklaen/uosc",
+        "po5/thumbfast",
+        "mpv-org/autoload",
+        "po5/memo",
+        "mpvhub/hold-speed",
+        "mpvhub/smart-pause",
+        "mpvhub/stream-reload"
+      ],
+      "options": {
+        "demuxer-max-bytes": "256MiB",
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan",
+          "sub-font": "PingFang SC"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11",
+          "sub-font": "Microsoft YaHei UI"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mpvhub-essentials",
+      "name": "mpvhub Official Essentials",
+      "description": "Ready-to-watch official starter pack: hold-to-speed, night audio, chapter auto-skip, light sharpening, language listening, phone file browser, and bookmarks",
+      "l10n": {
+        "zh-CN": {
+          "name": "mpvhub 官方精选开箱套装",
+          "description": "官方精选即装即用：长按倍速 + 深夜护耳人声 + 片头片尾跳过 + 轻度锐化 + 外语精听 + 手机远程选片 + 时间书签。"
+        }
+      },
+      "packages": [
+        "mpvhub/hold-speed",
+        "mpvhub/night-audio",
+        "mpvhub/chapter-skip",
+        "mpvhub/sub-pause",
+        "mpvhub/sharpen-lite",
+        "mpvhub/file-remote",
+        "mpvhub/bookmarks"
+      ],
+      "options": {
+        "hwdec": "auto-safe",
+        "keep-open": "yes",
+        "profile": "high-quality",
+        "save-position-on-quit": "yes",
+        "vo": "gpu-next"
+      },
+      "osOptions": {
+        "darwin": {
+          "gpu-api": "vulkan",
+          "sub-font": "PingFang SC"
+        },
+        "linux": {
+          "gpu-api": "vulkan"
+        },
+        "windows": {
+          "gpu-api": "d3d11",
+          "sub-font": "Microsoft YaHei UI"
+        }
+      }
+    }
+  ]
+}

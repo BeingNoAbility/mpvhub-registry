@@ -10,11 +10,11 @@
 
 ## 这里面有什么？
 
-- **32 款全部可一键安装的精选资产**（覆盖全部 5 大分类，0 占位卡）：
+- **32 款全部可一键安装的精选资产**（覆盖全部 5 大分类，每款均经签名与校验、可直接安装）：
   - **12 款官方第一方插件**：`uvu-anime`、`hold-speed`、`smart-pause`、`stream-reload`、`auto-crop`、`night-audio`、`sleep-timer`、`sub-pause`、`chapter-skip`、`sharpen-lite`、`file-remote`、`bookmarks`。
   - **18 款精选社区脚本与画质着色器**：`uosc`、`ModernZ`、`thumbfast`、`memo`、`autoload`、`playlistmanager`、`file-browser`、`crop`、`seek-to`、`clipshot`、`smart-copy-paste`、`quality-menu`、`Anime4K`、`RAVU`、`FSRCNNX`、`SSimSuperRes`、`KrigBilateral`、`Adaptive Sharpen`。
   - **2 款开源可商用（SIL OFL-1.1）字幕字体包**：**霞鹜文楷 Lite（LXGW WenKai Lite）** 与 **Inter**。
-- **7 套跨平台开箱配方**（全 6 平台 Linux / Windows / macOS × amd64 / arm64 自动通过架构与热键冲突校验；Linux 与 Windows 已实机验证，macOS 原生构建为公开 **Beta**）：全能开箱、追番弹幕、家庭影院 HDR、外语精听跟读、深夜窝床助眠、笔记本省电、极简现代。
+- **7 套跨平台开箱配方**（已通过 Linux、Windows 与 macOS 的 `x64` / `ARM64` 跨平台兼容与默认热键零冲突校验；Linux 与 Windows 已实机验证，macOS 原生构建为公开 **Beta**）：全能开箱、追番弹幕、家庭影院 HDR、外语精听跟读、深夜窝床助眠、笔记本省电、极简现代。
 
 ---
 

@@ -10,11 +10,11 @@ Browse all **32 ready-to-install packages** and **7 one-click Starter Packs** on
 
 ## What's Inside
 
-- **32 verified, ready-to-install packages** across all 5 categories (no broken or placeholder cards):
+- **32 verified, ready-to-install packages** across all 5 categories (every package is signed, checksum-verified, and ready to use):
   - **12 Official First-Party Plugins** (`uvu-anime`, `hold-speed`, `smart-pause`, `stream-reload`, `auto-crop`, `night-audio`, `sleep-timer`, `sub-pause`, `chapter-skip`, `sharpen-lite`, `file-remote`, `bookmarks`).
   - **18 Curated Community Scripts & Shaders** (`uosc`, `ModernZ`, `thumbfast`, `memo`, `autoload`, `playlistmanager`, `file-browser`, `crop`, `seek-to`, `clipshot`, `smart-copy-paste`, `quality-menu`, `Anime4K`, `RAVU`, `FSRCNNX`, `SSimSuperRes`, `KrigBilateral`, `Adaptive Sharpen`).
   - **2 Free Open-Source Subtitle Font Packs** (SIL OFL-1.1): **LXGW WenKai Lite** & **Inter**.
-- **7 Cross-Platform Starter Packs** (schema- and hotkey-checked for Linux, Windows, and macOS `amd64` / `arm64`; Linux & Windows runtime-verified, macOS native builds in public **Beta**): Essentials, Anime & Danmaku, Home Cinema HDR, Language Learning, Bedtime Cozy, Laptop Battery Saver, and Minimal Modern.
+- **7 Cross-Platform Starter Packs** (checked for compatibility and zero hotkey conflicts across Linux, Windows, and macOS on `x64` & `ARM64`; runtime-verified on Linux & Windows, with native macOS builds in public **Beta**): Essentials, Anime & Danmaku, Home Cinema HDR, Language Learning, Bedtime Cozy, Laptop Battery Saver, and Minimal Modern.
 
 ---
 

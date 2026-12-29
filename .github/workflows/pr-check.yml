@@ -6,18 +6,58 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    name: Validate Manifests, Recipes, Upstream Locks & Purity
+    name: Validate Manifests, Recipes, Linters, Storefront & Purity
     runs-on: ubuntu-latest
     steps:
       - name: Checkout registry
         uses: actions/checkout@v4
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Install Python validators
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3-yaml python3-jsonschema
+
+      - name: Lint GitHub Actions workflows with actionlint
+        run: |
+          set -euo pipefail
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          "$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml
+
+      - name: Lint Python scripts with Ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: "check"
+
+      - name: Check Python formatting with Ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: "format --check"
+
+      - name: Lint and format-check storefront assets with Biome v2
+        run: npx --yes @biomejs/biome@2.6.12 ci .
+
+      - name: Enforce zero-ratchet LOC policy
+        run: python3 scripts/check_loc.py
 
       - name: Verify zero compiled binaries tracked in Git
         run: |
@@ -92,18 +132,78 @@ jobs:
           print(f"OK: verified {len(pkgs)} locked community packages align with manifests and bundle LICENSE")
           PY
 
-      - name: Check schema parity with canonical BeingNoAbility/mpvhub
+      - name: Run registry script unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Dry-run generate-site.py and syntax-check extracted storefront JS
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d /tmp/mpvhub-site-dryrun-XXXXXX)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          python3 scripts/build-index.py --registry-dir . --validate-schema --draft --out "$TMP_DIR/raw.json"
+          gzip -c "$TMP_DIR/raw.json" > "$TMP_DIR/index.v1.json.gz"
+          python3 scripts/generate-site.py \
+            --index-gz "$TMP_DIR/index.v1.json.gz" \
+            --out-dir "$TMP_DIR/pages"
+          python3 - "$TMP_DIR/pages/index.html" "$TMP_DIR/storefront.js" <<'PY'
+          import re, sys
+          html = open(sys.argv[1], encoding="utf-8").read()
+          assert "innerHTML" not in html, "Forbidden innerHTML in generated storefront HTML"
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+          assert len(scripts) == 1, f"Expected exactly 1 <script> block, found {len(scripts)}"
+          open(sys.argv[2], "w", encoding="utf-8", newline="\n").write(scripts[0])
+          print(f"OK: extracted {len(scripts[0])} bytes of storefront JS")
+          PY
+          node --check "$TMP_DIR/storefront.js"
+          echo "OK: node --check passed on generated storefront <script>"
+
+      - name: Check schema, build-index.py & recipes parity with canonical BeingNoAbility/mpvhub
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           python3 - <<'PY'
-          import json, urllib.request
+          import glob, json, os, sys, urllib.error, urllib.request
+
+          strict_mirror = os.environ.get("EVENT_NAME") == "push"
+          base_url = "https://raw.githubusercontent.com/BeingNoAbility/mpvhub/main/registry"
+
           for name in ("mpv-pkg.schema.json", "recipe.schema.json"):
               local = json.load(open(f"schema/{name}", encoding="utf-8"))
-              url = f"https://raw.githubusercontent.com/BeingNoAbility/mpvhub/main/registry/schema/{name}"
+              url = f"{base_url}/schema/{name}"
               try:
                   remote = json.loads(urllib.request.urlopen(url, timeout=15).read().decode("utf-8"))
               except Exception as exc:
-                  print(f"WARN: could not fetch canonical {name}: {exc}")
+                  print(f"::warning::could not fetch canonical schema/{name}: {exc}")
                   continue
               assert local == remote, f"schema/{name} drifted from canonical BeingNoAbility/mpvhub!"
               print(f"OK: schema/{name} matches canonical BeingNoAbility/mpvhub")
+
+          mirror_files = ["scripts/build-index.py", *sorted(p.replace("\\", "/") for p in glob.glob("recipes/*.yaml"))]
+          drifted = []
+          for rel in mirror_files:
+              local_txt = open(rel, encoding="utf-8").read().replace("\r\n", "\n")
+              url = f"{base_url}/{rel}"
+              try:
+                  remote_txt = urllib.request.urlopen(url, timeout=15).read().decode("utf-8").replace("\r\n", "\n")
+              except urllib.error.HTTPError as exc:
+                  if exc.code == 404:
+                      drifted.append((rel, "missing on BeingNoAbility/mpvhub main"))
+                  else:
+                      print(f"::warning::could not fetch canonical {rel}: {exc}")
+                  continue
+              except Exception as exc:
+                  print(f"::warning::could not fetch canonical {rel}: {exc}")
+                  continue
+              if local_txt != remote_txt:
+                  drifted.append((rel, "content differs from BeingNoAbility/mpvhub main"))
+              else:
+                  print(f"OK: {rel} matches canonical BeingNoAbility/mpvhub")
+
+          if drifted:
+              level = "error" if strict_mirror else "warning"
+              for rel, reason in drifted:
+                  print(f"::{level} file={rel}::{rel} {reason} (sync with BeingNoAbility/mpvhub/registry/{rel})")
+              if strict_mirror:
+                  sys.exit(1)
+              print(f"NOTICE: {len(drifted)} mirrored file(s) differ from BeingNoAbility/mpvhub main (allowed on {os.environ.get('EVENT_NAME')})")
           PY

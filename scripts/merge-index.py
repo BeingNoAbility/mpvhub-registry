@@ -122,6 +122,11 @@ def main():
     ap.add_argument("--pages-blobs-dir", default="", help="If set, mirrors lightweight <=2 MiB first-party any/any archives here")
     ap.add_argument("--serial", type=int, default=1)
     ap.add_argument("--require-all-recipes", action="store_true", help="Fail if any recipe lacks artifacts on any of the 6 OS/Arch targets")
+    ap.add_argument(
+        "--allow-first-party-version-skew",
+        action="store_true",
+        help="Emergency opt-in bypass: allow first-party release version to differ from packages/<id>/manifest.yaml instead of failing fast",
+    )
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -152,7 +157,8 @@ def main():
 
     # 2. Inject ONLY first-party plugin artifacts from mpvhub release index (never resurrect removed community packages!)
     if args.first_party_index_gz and os.path.isfile(args.first_party_index_gz):
-        fp_idx = json.loads(gzip.decompress(open(args.first_party_index_gz, "rb").read()).decode("utf-8"))
+        with open(args.first_party_index_gz, "rb") as fp_fh:
+            fp_idx = json.loads(gzip.decompress(fp_fh.read()).decode("utf-8"))
         for fp_pkg in fp_idx.get("packages", []):
             pid = fp_pkg.get("id", "")
             arts = fp_pkg.get("artifacts") or []
@@ -160,6 +166,21 @@ def main():
                 continue
             if not arts or pid not in by_id or pid in comm:
                 continue
+            manifest_ver = str(by_id[pid]["version"])
+            release_ver = str(fp_pkg.get("version", ""))
+            if manifest_ver != release_ver:
+                if args.allow_first_party_version_skew:
+                    print(
+                        f"  WARN: allowing first-party version skew for {pid}: "
+                        f"manifest={manifest_ver} vs release={release_ver}",
+                        file=sys.stderr,
+                    )
+                else:
+                    raise SystemExit(
+                        f"ERROR: version drift for first-party {pid}: "
+                        f"manifest={manifest_ver} vs release={release_ver} "
+                        f"(sync packages/{pid}/manifest.yaml or pass --allow-first-party-version-skew)"
+                    )
             merged_caps = set(fp_pkg.get("capabilities") or [])
             merged_findings = []
             seen_fk = set()
@@ -196,7 +217,8 @@ def main():
                     if nlibs:
                         ac["nativeLibs"] = sorted(set(ac.get("nativeLibs") or []) | set(nlibs))
                 cleaned.append(ac)
-            by_id[pid]["version"] = fp_pkg["version"]
+            if args.allow_first_party_version_skew:
+                by_id[pid]["version"] = release_ver
             by_id[pid]["artifacts"] = cleaned
             if merged_caps:
                 by_id[pid]["capabilities"] = sorted(merged_caps)

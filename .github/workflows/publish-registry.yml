@@ -69,11 +69,26 @@ jobs:
       - name: Fetch latest first-party plugin index from BeingNoAbility/mpvhub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPATCH_TAG: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.tag || '' }}
         run: |
           set -euo pipefail
           mkdir -p dist/first-party
-          if TAG="$(gh release view --repo BeingNoAbility/mpvhub --json tagName -q .tagName 2>/dev/null)" && [[ -n "$TAG" ]]; then
+          TAG=""
+          TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$'
+          RAW_DISPATCH_TAG="$(printf '%s' "${DISPATCH_TAG:-}" | tr -d '[:space:]')"
+          if [[ -n "$RAW_DISPATCH_TAG" ]]; then
+            if [[ "$RAW_DISPATCH_TAG" =~ $TAG_RE ]]; then
+              TAG="$RAW_DISPATCH_TAG"
+              echo "Using repository_dispatch client_payload.tag: ${TAG}"
+            else
+              echo "ERROR: Invalid client_payload.tag '${RAW_DISPATCH_TAG}' (expected semver tag matching ${TAG_RE})" >&2
+              exit 1
+            fi
+          elif LATEST_TAG="$(gh release view --repo BeingNoAbility/mpvhub --json tagName -q .tagName 2>/dev/null)" && [[ -n "$LATEST_TAG" ]]; then
+            TAG="$LATEST_TAG"
             echo "Found latest mpvhub release: ${TAG}"
+          fi
+          if [[ -n "$TAG" ]]; then
             gh release download "$TAG" --repo BeingNoAbility/mpvhub -p "index.v1.json.gz" -p "index.v1.sig.json" -p "SHA256SUMS.txt" -D dist/first-party
             gh release view "$TAG" --repo BeingNoAbility/mpvhub --json assets > dist/first-party/release-assets.json
             echo "MPVHUB_LATEST_TAG=${TAG}" >> "$GITHUB_ENV"
@@ -187,6 +202,20 @@ jobs:
           publish_dir: ./dist/pages
           publish_branch: gh-pages
           force_orphan: true
+
+      - name: Best-effort jsDelivr edge cache purge (non-fatal)
+        run: |
+          set -u
+          sleep 5
+          for rel in "v1/index.v1.json.gz" "v1/index.v1.sig.json" "v1/catalog.json"; do
+            url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@gh-pages/${rel}"
+            if resp="$(curl -fsS --max-time 15 "$url" 2>&1)"; then
+              echo "Purged ${url}: ${resp}"
+            else
+              echo "WARN: non-fatal jsDelivr purge failed for ${url}: ${resp}"
+            fi
+          done
+          exit 0
 
       - name: Optional compatibility mirror to BeingNoAbility/mpvhub latest release (for legacy v1.0.0 clients)
         if: ${{ env.MPVHUB_LATEST_TAG != '' }}

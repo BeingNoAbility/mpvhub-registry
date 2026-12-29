@@ -24,10 +24,11 @@ HTML_TEMPLATE = """<!doctype html>
       --bg: #f6f4ef; --panel: #ffffff; --panel-2: #f7f4ee; --inset: #f2eee6;
       --border: rgba(44,38,32,0.09); --border-strong: rgba(44,38,32,0.17);
       --hover: rgba(44,38,32,0.05); --text: #231f1b; --muted: #6e665d;
-      --accent: #d96b43; --accent-hover: #c55933; --accent-text: #ffffff;
-      --accent-soft: #b84d27; --accent-bg: rgba(217,107,67,0.11); --accent-border: rgba(217,107,67,0.28);
+      --accent: #b84d27; --accent-hover: #9e3f1d; --accent-text: #ffffff;
+      --accent-soft: #9e3f1d; --accent-bg: rgba(184,77,39,0.11); --accent-border: rgba(184,77,39,0.28);
       --ok-bg: rgba(38,138,85,0.10); --ok-border: rgba(38,138,85,0.26); --ok-text: #1c6e42;
       --warn-bg: rgba(196,134,30,0.11); --warn-border: rgba(196,134,30,0.30); --warn-text: #8c5a10;
+      --ext-text: #5b3ec2; --font-text: #20608a;
       --shadow-sm: 0 2px 8px rgba(45,35,22,0.05), 0 1px 2px rgba(45,35,22,0.04);
       --shadow-hover: 0 8px 20px rgba(45,35,22,0.09);
       --shadow-modal: 0 24px 64px rgba(32,24,16,0.22);
@@ -43,6 +44,7 @@ HTML_TEMPLATE = """<!doctype html>
         --accent-soft: #f5a687; --accent-bg: rgba(235,132,92,0.15); --accent-border: rgba(235,132,92,0.34);
         --ok-bg: rgba(82,204,135,0.13); --ok-border: rgba(82,204,135,0.30); --ok-text: #7ee3a8;
         --warn-bg: rgba(234,179,84,0.13); --warn-border: rgba(234,179,84,0.32); --warn-text: #f5cd7e;
+        --ext-text: #b79ff7; --font-text: #7cc0eb;
         --shadow-sm: 0 2px 10px rgba(0,0,0,0.28);
         --shadow-hover: 0 8px 24px rgba(0,0,0,0.42);
         --shadow-modal: 0 24px 64px rgba(0,0,0,0.62);
@@ -58,6 +60,7 @@ HTML_TEMPLATE = """<!doctype html>
       --accent-soft: #f5a687; --accent-bg: rgba(235,132,92,0.15); --accent-border: rgba(235,132,92,0.34);
       --ok-bg: rgba(82,204,135,0.13); --ok-border: rgba(82,204,135,0.30); --ok-text: #7ee3a8;
       --warn-bg: rgba(234,179,84,0.13); --warn-border: rgba(234,179,84,0.32); --warn-text: #f5cd7e;
+      --ext-text: #b79ff7; --font-text: #7cc0eb;
       --shadow-sm: 0 2px 10px rgba(0,0,0,0.28);
       --shadow-hover: 0 8px 24px rgba(0,0,0,0.42);
       --shadow-modal: 0 24px 64px rgba(0,0,0,0.62);
@@ -102,11 +105,11 @@ HTML_TEMPLATE = """<!doctype html>
     .ribbon.mood-bedtime { background: linear-gradient(90deg, #6e63b8, #b088d4); }
     .ribbon.mood-essentials { background: linear-gradient(90deg, #d96b43, #f0a46f); }
     .cat-dot { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
-    .cat-dot.ui { background: rgba(217,107,67,0.14); color: var(--accent-soft); }
-    .cat-dot.extension { background: rgba(124,92,212,0.14); color: #8c6ee8; }
+    .cat-dot.ui { background: rgba(184,77,39,0.13); color: var(--accent-soft); }
+    .cat-dot.extension { background: rgba(124,92,212,0.14); color: var(--ext-text); }
     .cat-dot.script { background: rgba(38,138,85,0.14); color: var(--ok-text); }
     .cat-dot.shader { background: rgba(204,138,36,0.14); color: var(--warn-text); }
-    .cat-dot.font { background: rgba(66,133,180,0.14); color: #4c8db8; }
+    .cat-dot.font { background: rgba(66,133,180,0.14); color: var(--font-text); }
     .muted { color: var(--muted); }
     .small { font-size: 12.5px; }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--inset); border: 1px solid var(--border); color: var(--muted); }
@@ -115,7 +118,7 @@ HTML_TEMPLATE = """<!doctype html>
     .badge.warn { color: var(--warn-text); background: var(--warn-bg); border-color: var(--warn-border); }
     button, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 14px; font-weight: 500; text-decoration: none; white-space: nowrap; flex-shrink: 0; transition: background 0.15s, border-color 0.15s; }
     button:hover, .btn:hover { background: var(--panel-2); border-color: var(--accent-border); text-decoration: none; }
-    button.primary, .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; box-shadow: 0 2px 8px rgba(217,107,67,0.24); }
+    button.primary, .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; box-shadow: 0 2px 8px rgba(184,77,39,0.24); }
     button.primary:hover, .btn.primary:hover { background: var(--accent-hover); border-color: transparent; }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--hover); color: var(--text); border-color: transparent; }
@@ -388,6 +391,7 @@ HTML_TEMPLATE = """<!doctype html>
 
     function detectOSKey() {
       const ua = (navigator.userAgent || '').toLowerCase();
+      if (ua.includes('android') || ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod')) return '';
       if (ua.includes('win')) return 'windows';
       if (ua.includes('mac')) return 'darwin';
       return 'linux';
@@ -395,6 +399,7 @@ HTML_TEMPLATE = """<!doctype html>
 
     function detectOSLabel() {
       const ua = (navigator.userAgent || '').toLowerCase();
+      if (ua.includes('android') || ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod')) return '';
       if (ua.includes('win')) return 'Windows';
       if (ua.includes('mac')) return 'macOS';
       if (ua.includes('linux')) return 'Linux';

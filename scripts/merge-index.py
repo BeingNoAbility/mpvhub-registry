@@ -72,14 +72,23 @@ def mirror_lightweight_artifact(art: dict, pages_blobs_dir: str) -> None:
     art["mirrorPath"] = f"blobs/{fname}"
 
 
-def scan_tarball_capabilities(regtool: str, url: str, expected_sha256: str) -> tuple[list, list, list, list]:
-    """Download, SHA-256 verify, extract, and scan a .tar.gz archive via mpvhub-regtool scan."""
-    req = urllib.request.Request(url, headers={"User-Agent": "mpvhub-registry-merger/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = resp.read()
-    got = hashlib.sha256(data).hexdigest()
-    if got != expected_sha256.lower():
-        raise RuntimeError(f"SHA-256 mismatch scanning {url}: got {got}, expected {expected_sha256}")
+def scan_tarball_capabilities(
+    regtool: str, url: str, expected_sha256: str, local_path: str = ""
+) -> tuple[list, list, list, list]:
+    """Download (or reuse verified local blob), SHA-256 verify, extract, and scan a .tar.gz archive via mpvhub-regtool scan."""
+    data = None
+    expected = expected_sha256.lower()
+    if local_path and os.path.isfile(local_path):
+        cand = open(local_path, "rb").read()
+        if hashlib.sha256(cand).hexdigest() == expected:
+            data = cand
+    if data is None:
+        req = urllib.request.Request(url, headers={"User-Agent": "mpvhub-registry-merger/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = resp.read()
+        got = hashlib.sha256(data).hexdigest()
+        if got != expected:
+            raise RuntimeError(f"SHA-256 mismatch scanning {url}: got {got}, expected {expected_sha256}")
     with tempfile.TemporaryDirectory(prefix="mpvhub-scan-") as td:
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
             for member in tf.getmembers():
@@ -105,7 +114,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry-dir", default=".")
     ap.add_argument("--community-artifacts", required=True, help="JSON emitted by build-community.py")
-    ap.add_argument("--regtool", default="", help="Optional path to mpvhub-regtool for scanning fallback release assets")
+    ap.add_argument("--regtool", default="", help="Optional path to mpvhub-regtool for re-scanning first-party tarballs and fallback release assets")
     ap.add_argument("--first-party-index-gz", default="", help="Optional index.v1.json.gz from BeingNoAbility/mpvhub release")
     ap.add_argument("--first-party-release-assets", default="", help="Optional gh release view --json assets from BeingNoAbility/mpvhub")
     ap.add_argument("--first-party-sha256sums", default="", help="Optional immutable SHA256SUMS.txt from BeingNoAbility/mpvhub release")
@@ -151,23 +160,52 @@ def main():
                 continue
             if not arts or pid not in by_id or pid in comm:
                 continue
+            merged_caps = set(fp_pkg.get("capabilities") or [])
+            merged_findings = []
+            seen_fk = set()
+            for f in fp_pkg.get("scanFindings") or []:
+                fk = (f.get("file", ""), f.get("line", 0), f.get("rule", ""), f.get("capability", ""))
+                if fk not in seen_fk:
+                    seen_fk.add(fk)
+                    merged_findings.append(f)
             cleaned = []
+            rescanned = False
             for a in arts:
                 ac = dict(a)
+                local_blob = ""
                 if args.pages_blobs_dir:
                     mirror_lightweight_artifact(ac, args.pages_blobs_dir)
+                    if ac.get("mirrorPath"):
+                        local_blob = os.path.join(args.pages_blobs_dir, os.path.basename(ac["mirrorPath"]))
                 else:
                     ac.pop("mirrorPath", None)
+                fmt = str(ac.get("format") or "tar.gz").lower()
+                if args.regtool and fmt in ("tar.gz", "tgz") and ac.get("url") and ac.get("sha256"):
+                    caps, findings, execs, nlibs = scan_tarball_capabilities(
+                        args.regtool, ac["url"], ac["sha256"], local_path=local_blob
+                    )
+                    rescanned = True
+                    merged_caps.update(caps)
+                    for f in findings:
+                        fk = (f.get("file", ""), f.get("line", 0), f.get("rule", ""), f.get("capability", ""))
+                        if fk not in seen_fk:
+                            seen_fk.add(fk)
+                            merged_findings.append(f)
+                    if execs:
+                        ac["executables"] = sorted(set(ac.get("executables") or []) | set(execs))
+                    if nlibs:
+                        ac["nativeLibs"] = sorted(set(ac.get("nativeLibs") or []) | set(nlibs))
                 cleaned.append(ac)
             by_id[pid]["version"] = fp_pkg["version"]
             by_id[pid]["artifacts"] = cleaned
-            if fp_pkg.get("capabilities"):
-                by_id[pid]["capabilities"] = fp_pkg["capabilities"]
-            if fp_pkg.get("scanFindings"):
-                by_id[pid]["scanFindings"] = fp_pkg["scanFindings"]
+            if merged_caps:
+                by_id[pid]["capabilities"] = sorted(merged_caps)
+            if merged_findings:
+                by_id[pid]["scanFindings"] = merged_findings
             if fp_pkg.get("provenance"):
                 by_id[pid]["provenance"] = fp_pkg["provenance"]
-            print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s), capabilities={fp_pkg.get('capabilities', [])})")
+            rescan_note = ", rescanned=yes" if rescanned else ""
+            print(f"  merged first-party {pid}@{fp_pkg['version']} ({len(cleaned)} artifact(s){rescan_note}, capabilities={by_id[pid].get('capabilities', [])})")
 
     # 2b. Fallback from immutable first-party Release assets + SHA256SUMS.txt for any newly added
     # first-party package whose metadata was not yet in a compatibility-mirrored index.v1.json.gz.

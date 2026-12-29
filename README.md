@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="mpvhub logo" width="76" height="76" />
+</p>
+
 # mpvhub Official Plugin Registry
 
 English | [简体中文](README.zh-CN.md)

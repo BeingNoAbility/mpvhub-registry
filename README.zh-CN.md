@@ -12,10 +12,10 @@
 
 ---
 
-## 仓库内容（`v1.3.0`）
+## 仓库内容（`v1.4`）
 
 - **32 款经校验的即装即用包**（覆盖 `script`、`ui`、`shader`、`font`、`extension` 全 5 大分类，全部经数字签名、能力审计与哈希校验）：
-  - **12 款官方第一方插件**（与 `v1.3.0` 严格同步）：`mpvhub/auto-crop`（`1.0.2`）、`mpvhub/bookmarks`（`1.0.3`）、`mpvhub/chapter-skip`（`1.0.2`）、`mpvhub/file-remote`（`1.0.3`）、`mpvhub/hold-speed`（`1.0.2`）、`mpvhub/night-audio`（`1.0.2`）、`mpvhub/sharpen-lite`（`1.0.1`）、`mpvhub/sleep-timer`（`1.0.2`）、`mpvhub/smart-pause`（`1.0.2`）、`mpvhub/stream-reload`（`1.0.2`）、`mpvhub/sub-pause`（`1.1.2`）以及 `uvu/uvu-anime`（`0.2.4`）。
+  - **12 款官方第一方插件**（与 `v1.4` 严格同步）：`mpvhub/auto-crop`（`1.0.3`）、`mpvhub/bookmarks`（`1.0.4`）、`mpvhub/chapter-skip`（`1.0.3`）、`mpvhub/file-remote`（`1.0.4`）、`mpvhub/hold-speed`（`1.0.3`）、`mpvhub/night-audio`（`1.0.3`）、`mpvhub/sharpen-lite`（`1.0.2`）、`mpvhub/sleep-timer`（`1.0.3`）、`mpvhub/smart-pause`（`1.0.3`）、`mpvhub/stream-reload`（`1.0.3`）、`mpvhub/sub-pause`（`1.1.3`）以及 `uvu/uvu-anime`（`0.2.5`）。
   - **20 款社区精选包**：
     - **18 款脚本、界面与 GLSL 着色器**：`uosc`、`ModernZ`、`thumbfast`、`memo`、`autoload`、`playlistmanager`、`file-browser`、`crop`、`seek-to`、`clipshot`、`smart-copy-paste`、`quality-menu`、`Anime4K v4`、`RAVU Lite`、`FSRCNNX`、`SSimSuperRes`、`KrigBilateral` 与 `Adaptive Sharpen`。
     - **2 款开源免费字幕字体包**（SIL OFL-1.1）：**霞鹜文楷 Lite（LXGW WenKai Lite）** 与 **Inter**。

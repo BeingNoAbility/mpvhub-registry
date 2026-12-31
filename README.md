@@ -12,10 +12,10 @@ Browse all **32 curated packages** (12 official first-party plugins + 20 communi
 
 ---
 
-## What's Inside (`v1.3.0`)
+## What's Inside (`v1.4`)
 
 - **32 verified, ready-to-install packages** across all 5 categories (`script`, `ui`, `shader`, `font`, `extension`), every one cryptographically signed, capability-audited, and checksum-verified:
-  - **12 Official First-Party Plugins** (synced to `v1.3.0`): `mpvhub/auto-crop` (`1.0.2`), `mpvhub/bookmarks` (`1.0.3`), `mpvhub/chapter-skip` (`1.0.2`), `mpvhub/file-remote` (`1.0.3`), `mpvhub/hold-speed` (`1.0.2`), `mpvhub/night-audio` (`1.0.2`), `mpvhub/sharpen-lite` (`1.0.1`), `mpvhub/sleep-timer` (`1.0.2`), `mpvhub/smart-pause` (`1.0.2`), `mpvhub/stream-reload` (`1.0.2`), `mpvhub/sub-pause` (`1.1.2`), and `uvu/uvu-anime` (`0.2.4`).
+  - **12 Official First-Party Plugins** (synced to `v1.4`): `mpvhub/auto-crop` (`1.0.3`), `mpvhub/bookmarks` (`1.0.4`), `mpvhub/chapter-skip` (`1.0.3`), `mpvhub/file-remote` (`1.0.4`), `mpvhub/hold-speed` (`1.0.3`), `mpvhub/night-audio` (`1.0.3`), `mpvhub/sharpen-lite` (`1.0.2`), `mpvhub/sleep-timer` (`1.0.3`), `mpvhub/smart-pause` (`1.0.3`), `mpvhub/stream-reload` (`1.0.3`), `mpvhub/sub-pause` (`1.1.3`), and `uvu/uvu-anime` (`0.2.5`).
   - **20 Curated Community Packages**:
     - **18 Scripts, UIs & GLSL Shaders**: `uosc`, `ModernZ`, `thumbfast`, `memo`, `autoload`, `playlistmanager`, `file-browser`, `crop`, `seek-to`, `clipshot`, `smart-copy-paste`, `quality-menu`, `Anime4K v4`, `RAVU Lite`, `FSRCNNX`, `SSimSuperRes`, `KrigBilateral`, and `Adaptive Sharpen`.
     - **2 Free Open-Source Subtitle Font Packs** (SIL OFL-1.1): **LXGW WenKai Lite** and **Inter**.

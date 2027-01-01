@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "indexSha256": "d8f312ebbe8cccd6d5bd2cc7cc215031e8a71f1180396ae176acb393e24876ac",
+  "indexSize": 91613,
+  "serial": 41,
+  "generatedAt": 1798806173,
+  "expiresAt": 1806582173,
+  "signatures": [
+    {
+      "keyId": "official-2026",
+      "sig": "c4a75d21e825bfda9415b00c0cbef0f3803652b2363d8d0adad9cdc1335d9e21513be9916b3558ee66064729c588be7c16b60199978d25e49b097c9efb1d4901"
+    }
+  ]
+}
